@@ -40,7 +40,9 @@ const checklists = [
   { id: 'registration-login', title: 'Registration & login testing', fields: 'Registration · Login · Password recovery · Sessions · OAuth & 2FA · Security · UX & browsers · API',
     meta: '237 checks · 30 sections · interactive · Ukrainian', href: 'checklists/registration-login.html' },
   { id: 'google-form', title: 'Google Forms testing', fields: 'Settings & access · Question types · Validation · Sections & logic · Quiz · Responses & sheet · UX & accessibility · Security & data',
-    meta: '217 checks · 35 sections · interactive · Ukrainian', href: 'checklists/google-form.html' }
+    meta: '217 checks · 35 sections · interactive · Ukrainian', href: 'checklists/google-form.html' },
+  { id: 'childrens-quest', title: 'Test cases: children’s quest (online + escape room)', fields: 'Online quest · Escape room host panel · Website · functional & regression · 38 automated checks, 0 failures',
+    meta: '30 test cases · 21 passed · 1 partial · 7 manual · 1 pending decision · English', href: 'checklists/childrens-quest.html', cta: 'OPEN TEST CASES' }
 ];
 
 const getView = () => (window.location.hash === '#recruiter' ? 'recruiter' : 'home');
@@ -240,7 +242,7 @@ function Home() {
             <p>{c.fields}</p>
             <span>{c.meta}</span>
           </div>
-          {c.href && <a className="btn btn-ghost" href={`${import.meta.env.BASE_URL}${c.href}`} target="_blank" rel="noopener noreferrer">OPEN INTERACTIVE CHECKLIST <span>↗</span></a>}
+          {c.href && <a className="btn btn-ghost" href={`${import.meta.env.BASE_URL}${c.href}`} target="_blank" rel="noopener noreferrer">{c.cta || 'OPEN INTERACTIVE CHECKLIST'} <span>↗</span></a>}
           {c.pages > 0 && <div className="a4-grid">
             {Array.from({ length: c.pages }, (_, i) => {
               const src = `${import.meta.env.BASE_URL}checklists/${c.id}/page-${i + 1}.webp`;

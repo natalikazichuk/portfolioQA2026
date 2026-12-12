@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Test cases — children’s quest (online + escape room)</title>
+<meta name="description" content="Functional and regression test cases for a children’s quest: online quest, escape room host panel and website. 30 test cases with run results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d2433;--soft:#6b7388;--paper:#f4f7fc;--line:#e3e9f3;--blue:#2f67d8;--blue-d:#2552b0;
+  --good:#2fa96a;--good-bg:#e5f7ee;--part:#c98a12;--part-bg:#fdf3dc;--man:#5b6fa3;--man-bg:#eef1f8;--pend:#a3448f;--pend-bg:#f8e9f4;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fafcff 0%,#f1f5fb 100%) fixed;
+  padding:14px;padding-bottom:60px;display:flex;flex-direction:column;align-items:center}
+.wrap{width:100%;max-width:920px}
+h1,h2,h3{font-weight:800;margin:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px rgba(40,60,110,.07)}
+
+.top{display:flex;align-items:center;gap:12px;padding:2px 2px 12px}
+.logo{width:44px;height:44px;flex:none}
+.ttl{flex:1;min-width:0}
+.ttl h1{font-size:clamp(19px,4.6vw,26px);line-height:1.15;letter-spacing:-.3px}
+.ttl p{margin:3px 0 0;color:var(--soft);font-weight:600;font-size:14px}
+
+.tabs{display:flex;gap:4px;padding:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:none;background:none;font:700 15px 'Manrope',sans-serif;color:var(--ink);padding:11px 15px;border-radius:13px;cursor:pointer;white-space:nowrap}
+.tab .cnt{font-size:12px;font-weight:800;background:rgba(40,60,110,.08);border-radius:10px;padding:1px 7px;margin-left:6px}
+.tab.on{background:linear-gradient(180deg,#3d7be8,#2757c4);color:#fff;box-shadow:0 5px 12px rgba(47,103,216,.35)}
+.tab.on .cnt{background:rgba(255,255,255,.25)}
+.tab:focus-visible,.fb:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+.intro{padding:14px 16px;margin-bottom:14px;font-weight:600;font-size:14px;line-height:1.55}
+.intro b{font-weight:800}
+.auto{display:inline-flex;gap:6px;align-items:center;margin-top:8px;background:var(--good-bg);color:#1c8a4b;border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px}
+
+.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.stat{border-radius:16px;padding:12px;border:1.5px solid var(--line);background:#fff;min-width:0}
+.stat b{display:block;font-size:28px;font-weight:800;line-height:1}
+.stat span{font-size:13px;font-weight:700}
+.stat.pass{background:#f0fbf4;border-color:#b9e6cb;color:#1c8a4b}
+.stat.part{background:#fffaf0;border-color:#efd59c;color:#9a6a0c}
+.stat.man{background:#f4f6fb;border-color:#cfd7ea;color:#45578a}
+.stat.pend{background:#fcf3fa;border-color:#e6bfdd;color:#8a3478}
+.stat.all{background:#eef4ff;border-color:#a9c4f5;color:#1f3f86}
+@media(max-width:620px){.summary{grid-template-columns:repeat(3,1fr)}}
+
+.prog{padding:14px 16px;margin-bottom:14px}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.pbar{height:14px;background:#e2e7f0;border-radius:8px;overflow:hidden;display:flex;margin-top:10px}
+.pbar span{height:100%}
+.pbar .p{background:linear-gradient(90deg,#2fa96a,#6fd9a3)}.pbar .t{background:#e0a42a}.pbar .m{background:#8a9bc4}.pbar .d{background:#c46bb0}
+
+.frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.fb{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:10px 13px;font:700 14px 'Manrope',sans-serif;color:var(--ink);
+  cursor:pointer;flex:1 1 auto;white-space:nowrap;box-shadow:0 2px 6px rgba(40,60,110,.05)}
+.fb.on{background:linear-gradient(180deg,#3d7be8,#2757c4);border-color:#2757c4;color:#fff}
+.srch{position:relative;flex:1 1 260px}
+.srch input{width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:11px 13px;font:600 15px 'Manrope',sans-serif;color:var(--ink)}
+.srch input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:transparent}
+.tbtn{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font:700 14px 'Manrope',sans-serif;color:var(--ink);cursor:pointer}
+
+.section{background:#fff;border:1px solid var(--line);border-radius:18px;margin:14px 0;overflow:hidden;box-shadow:0 4px 18px rgba(40,60,110,.07)}
+.shead{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.shead h3{font-size:18px;flex:1}
+.schip{font-size:13px;color:var(--soft);background:var(--paper);border-radius:20px;padding:3px 10px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);padding:9px 12px;background:#fafbfe;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4}
+tr:last-child td{border-bottom:none}
+td.id{white-space:nowrap}
+.rid{font-size:12px;font-weight:800;color:var(--blue-d);background:#eaf1fc;border-radius:8px;padding:3px 7px}
+td.chk{font-weight:700}
+td.exp{color:#3a4257;font-weight:600}
+.st{display:inline-block;white-space:nowrap;font-size:12px;font-weight:800;border-radius:8px;padding:3px 9px;border:1.5px solid transparent}
+.st.passed{background:var(--good-bg);color:#1c8a4b;border-color:#b9e6cb}
+.st.partial{background:var(--part-bg);color:#94650b;border-color:#efd59c}
+.st.manual{background:var(--man-bg);color:#45578a;border-color:#cfd7ea}
+.st.pending{background:var(--pend-bg);color:#8a3478;border-color:#e6bfdd}
+.empty{padding:28px;text-align:center;color:var(--soft);font-weight:700}
+
+.scope{padding:14px 16px;margin-top:14px;font-size:14px;font-weight:600;line-height:1.55}
+.scope h2{font-size:16px;margin-bottom:6px}
+.foot{text-align:center;color:var(--soft);font-size:12px;font-weight:700;margin-top:14px;line-height:1.6}
+.wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;user-select:none;z-index:40;overflow:hidden}
+.wm span{font:800 clamp(150px,40vw,420px)/1 'Manrope',sans-serif;color:#808080;opacity:.35;transform:rotate(-30deg);letter-spacing:-.04em;mix-blend-mode:multiply}
+
+@media(max-width:620px){
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{padding:10px 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+  tr:last-child{border-bottom:none}
+  td{border:none;padding:0}
+  td.id{grid-row:1}td.st-c{grid-row:1;justify-self:end}
+  td.chk,td.exp{grid-column:1/-1}
+}
+@media print{
+  @page{size:A4;margin:11mm}
+  html,body{background:#fff}
+  body{padding:0;display:block}
+  .wrap{max-width:none}
+  .tabs,.frow,.prog,.foot{display:none!important}
+  .card,.section{box-shadow:none}
+  .section{break-inside:auto;margin:10px 0}
+  tr{break-inside:avoid}
+  .st,.rid,.stat,.wm{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wm" aria-hidden="true"><span>NK</span></div>
+<div class="wrap">
+  <div class="top">
+    <svg class="logo" viewBox="0 0 52 52" aria-hidden="true"><rect x="8" y="9" width="36" height="38" rx="6" fill="#fff" stroke="#2757c4" stroke-width="3.5"/><rect x="18" y="4" width="16" height="9" rx="3" fill="#2757c4"/><path d="M14 23l3.5 3.5L24 20M14 34l3.5 3.5L24 31" stroke="#2fa96a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 24h9M29 35h9" stroke="#b9c6e0" stroke-width="3" stroke-linecap="round"/></svg>
+    <div class="ttl">
+      <h1>Test cases: children’s quest (online + escape room)</h1>
+      <p>Functional and regression testing · online quest, escape room host panel, website</p>
+    </div>
+  </div>
+
+  <div class="intro card">
+    <b>30 test cases:</b> 21 passed, 1 partial, 7 manual-only, 1 pending client decision.<br>
+    <span class="auto">✔ 38 automated checks, 0 failures</span>
+  </div>
+
+  <div class="tabs card" role="tablist" id="tabs"></div>
+
+  <div class="summary" id="summary"></div>
+
+  <div class="prog card">
+    <div class="prow"><span id="progTtl">Run result</span><span id="progPct"></span></div>
+    <div class="pbar" id="pbar"></div>
+  </div>
+
+  <div class="frow" id="filters"></div>
+  <div class="frow">
+    <label class="srch"><input id="q" type="search" placeholder="Search: text or ID (e.g. cipher, HP-04)" aria-label="Search test cases"></label>
+    <button class="tbtn" id="btnPrint">Print / PDF</button>
+  </div>
+
+  <div id="sections"></div>
+
+  <div class="scope card">
+    <h2>Out of scope for this run</h2>
+    Loss of internet connection, safety of physical mechanisms, play-through by real teams of 2–6 children (checked in the equipped room).
+  </div>
+
+  <div class="foot">
+    Passed — verified in this run · Partial — part of the expected result verified · Manual — manual check only, not covered by automation · Pending decision — waiting for a client decision (no rule in the spec).
+  </div>
+</div>
+
+<script>
+const GROUPS=[
+{id:"online",name:"Online quest",items:[
+["TC-01","Start of the online quest","Intro screen and Start button are shown","passed"],
+["TC-02","Wrong riddle answer","Error message shown, options remain available","passed"],
+["TC-03","Correct riddle answer","First fragment unlocked, “Next” button shown","passed"],
+["TC-04","Item search: decoy item","Item not counted, counter unchanged","passed"],
+["TC-04a","Clicking a found item again","Counted only once","passed"],
+["TC-04b","Items via keyboard","Tab → Enter counts the item","passed"],
+["TC-05","Wrong cipher","Error shown, field cleared; a hint appears after the 2nd mistake","passed"],
+["TC-05a","Correct cipher","Cipher solved, “Next” button shown","passed"],
+["TC-06","Completing the online quest","Points, badge and item added to the player profile","passed"],
+["TC-06a","Replaying the quest","Points and items are not duplicated, a message says so","passed"],
+["TC-12a","Recovery after page reload","Same screen opens with found items kept","passed"],
+["OL-01","Three hint levels","Hints open in order, button disabled after the third (first two verified)","partial"],
+["OL-02","“Listen” button","Screen text is read aloud in Ukrainian","manual"],
+["OL-03","Sound on/off","Sound turns off, choice is saved","manual"],
+["OL-04","Booking link","Quest booking page opens","manual"],
+["OL-05","Mobile screen 360/768 px","No horizontal scroll, buttons ≥ 44 px","manual"],
+]},
+{id:"host",name:"Escape room: host panel",items:[
+["TC-07","Room start","8 stages, stage 1 active, timer running","passed"],
+["TC-08","Wrong sequence","Stage does not open, log shows “rejected: stage not active”","passed"],
+["TC-09","Repeated sensor signal","Signal ignored, reward not duplicated","passed"],
+["TC-10","Room finale","Points, badge and final reward granted","passed"],
+["TC-11","Replay after the finale","Reward is not granted twice","passed"],
+["TC-12","Recovery after a crash","Same stage, status and time; log shows “session restored”","passed"],
+["HP-01","Signal before game start","Rejected","passed"],
+["HP-02","Host skips a stage","Stage marked skipped, next stage active","passed"],
+["HP-03","Hints are counted","“Hints” counter = 2","passed"],
+["HP-04","Emergency stop","Timer stopped, status “Emergency stop”","passed"],
+["HP-05","2–6 players","Value shown in log and victory screen; field locked after start","manual"],
+["HP-06","Time runs out","No rule in the spec, timer goes negative","pending"],
+]},
+{id:"web",name:"Website",items:[
+["WS-01","“Play online” button","Online quest opens","manual"],
+["WS-02","Button translation UA/RU/EN","Button text correct in each language","manual"],
+]},
+];
+const STATUS={passed:"Passed",partial:"Partial",manual:"Manual",pending:"Pending decision"};
+const ORDER=["passed","partial","manual","pending"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tab="all", fSt="all", q="";
+
+const scope=()=>tab==="all"?GROUPS:GROUPS.filter(g=>g.id===tab);
+const all=gs=>gs.flatMap(g=>g.items);
+function counts(list){ const c={n:list.length}; ORDER.forEach(s=>c[s]=list.filter(i=>i[3]===s).length); return c; }
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const visible=i=>(fSt==="all"||i[3]===fSt)&&(!q||i.join(" ").toLowerCase().includes(q));
+
+function render(){
+  const tabs=[{id:"all",name:"All"}].concat(GROUPS);
+  $("tabs").innerHTML=tabs.map(g=>{const n=g.id==="all"?all(GROUPS).length:g.items.length,on=tab===g.id;
+    return '<button class="tab'+(on?' on':'')+'" role="tab" aria-selected="'+on+'" data-tab="'+g.id+'">'+esc(g.name)+'<span class="cnt">'+n+'</span></button>';}).join("");
+  const c=counts(all(scope()));
+  $("summary").innerHTML=[["pass","passed"],["part","partial"],["man","manual"],["pend","pending"]].map(([k,s])=>
+    '<div class="stat '+k+'"><b>'+c[s]+'</b><span>'+STATUS[s]+'</span></div>').join("")+'<div class="stat all"><b>'+c.n+'</b><span>Total</span></div>';
+  $("progTtl").textContent="Run result"+(tab==="all"?"":": "+GROUPS.find(g=>g.id===tab).name);
+  $("progPct").textContent=pct(c.passed,c.n)+"% passed";
+  $("pbar").innerHTML='<span class="p" style="width:'+pct(c.passed,c.n)+'%"></span><span class="t" style="width:'+pct(c.partial,c.n)+'%"></span><span class="m" style="width:'+pct(c.manual,c.n)+'%"></span><span class="d" style="width:'+pct(c.pending,c.n)+'%"></span>';
+  $("filters").innerHTML=[["all","All ("+c.n+")"]].concat(ORDER.map(s=>[s,STATUS[s]+" ("+c[s]+")"])).map(([s,l])=>
+    '<button class="fb'+(fSt===s?' on':'')+'" data-f="'+s+'" aria-pressed="'+(fSt===s)+'">'+esc(l)+'</button>').join("");
+  let html="";
+  scope().forEach((g,gi)=>{
+    const items=g.items.filter(visible); if(!items.length) return;
+    html+='<div class="section"><div class="shead"><h3>'+esc(g.name)+'</h3><span class="schip">'+counts(g.items).passed+'/'+g.items.length+' passed</span></div>'+
+      '<table><thead><tr><th>ID</th><th>Check</th><th>Expected result</th><th>Status</th></tr></thead><tbody>'+
+      items.map(i=>'<tr><td class="id"><span class="rid">'+esc(i[0])+'</span></td><td class="chk">'+esc(i[1])+'</td><td class="exp">'+esc(i[2])+'</td><td class="st-c"><span class="st '+i[3]+'">'+STATUS[i[3]]+'</span></td></tr>').join("")+
+      '</tbody></table></div>';
+  });
+  $("sections").innerHTML=html||'<div class="empty card">Nothing found — change the filter or search</div>';
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]"); if(b){tab=b.dataset.tab; render();}});
+$("filters").addEventListener("click",e=>{const b=e.target.closest("[data-f]"); if(b){fSt=b.dataset.f; render();}});
+let qT=null; $("q").addEventListener("input",e=>{clearTimeout(qT); qT=setTimeout(()=>{q=e.target.value.trim().toLowerCase(); render();},150);});
+$("btnPrint").addEventListener("click",()=>window.print());
+render();
+</script>
+</body>
+</html>

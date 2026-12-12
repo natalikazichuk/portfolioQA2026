@@ -18,6 +18,9 @@ Interactive checklists (Ukrainian), open in the browser, progress saved locally:
 - [Registration & login](public/checklists/registration-login.html) — 237 checks, 30 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/registration-login.html))
 - [Google Forms](public/checklists/google-form.html) — 217 checks, 35 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/google-form.html))
 
+Test cases (English):
+- [Children’s quest (online + escape room)](public/checklists/childrens-quest.html) — 30 test cases: 21 passed, 1 partial, 7 manual, 1 pending decision; 38 automated checks, 0 failures ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/childrens-quest.html))
+
 ## Roadmap
 - [ ] Portfolio shell
 - [ ] Project case studies
