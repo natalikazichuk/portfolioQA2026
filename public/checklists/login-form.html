@@ -229,6 +229,12 @@ h1,h2,h3{font-family:'Manrope',sans-serif;font-weight:800;margin:0}
 .srch .ic{left:12px;right:auto}
 .srch input{padding-left:38px}
 .opt{font-size:11px;font-weight:800;color:#7a5b00;background:#fff1cf;border-radius:20px;padding:2px 8px;flex:none}
+.locked{position:relative;border-top:1px solid var(--line);padding:12px 16px;min-height:64px;overflow:hidden}
+.lk-bars{filter:blur(3px);opacity:.55}
+.lk-bars i{display:block;height:12px;margin:8px 0;border-radius:6px;background:#c9d2e3}
+.lk-bars i:nth-child(2){width:78%}.lk-bars i:nth-child(3){width:62%}
+.lk-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;text-align:center;font:700 13px 'Manrope',sans-serif;color:var(--soft);background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.85))}
+.lk-note b{color:var(--ink)}
 .sfoot{padding:10px 16px;border-top:1px solid var(--line);text-align:right}
 .sfoot button{border:1.5px dashed #c3cad9;background:#fff;border-radius:10px;padding:8px 12px;font:700 13px 'Manrope',sans-serif;color:var(--soft);cursor:pointer}
 .empty{padding:28px;text-align:center;color:var(--soft);font-weight:700;margin-bottom:14px}
@@ -378,17 +384,13 @@ const GROUPS=[
 {id:"ses",name:"Сесія і вихід",ic:"clock"},
 ];
 const DATA=[
-{key:"form-ui",g:"form",title:"Вигляд і поведінка форми",items:[
+{key:"form-ui",g:"form",title:"Вигляд і поведінка форми",hidden:4,items:[
 {id:"UI-01",p:"P2",s:"Minor",t:"Усі поля мають підпис (label) і зрозумілий placeholder / підказку («Введіть ваш email»); обов'язкові позначені *"},
 {id:"UI-02",p:"P1",s:"Critical",t:"Форма відкривається без помилок у консолі; поля, кнопка й 3 посилання видимі"},
 {id:"UI-03",p:"P3",s:"Minor",t:"Tab іде по порядку: Email → Пароль → Підтвердження → кнопка → посилання; фокус видно"},
 {id:"UI-04",p:"P2",s:"Minor",t:"Enter у будь-якому полі відправляє форму"},
-{id:"UI-05",p:"P2",s:"Major",t:"Порожня форма + клік кнопки → помилки біля кожного обов'язкового поля, запит не йде"},
-{id:"UI-06",p:"P3",s:"Trivial",t:"Помилка зникає, щойно поле виправлено (або при наступній відправці — за вимогами)"},
-{id:"UI-07",p:"P3",s:"Minor",t:"Смартфон (360 px) і планшет (768 px): нічого не обрізано, немає горизонтальної прокрутки, кнопка ≥ 44 px"},
-{id:"UI-08",p:"P3",s:"Trivial",t:"При відкритті сторінки курсор стоїть у першому полі (autofocus); активне поле підсвічується"},
 ]},
-{key:"email",g:"fields",title:"Поле Email",items:[
+{key:"email",g:"fields",title:"Поле Email",hidden:6,items:[
 {id:"EM-01",p:"P1",s:"Critical",t:"Валідний email приймається",d:"user@example.com"},
 {id:"EM-02",p:"P1",s:"Major",t:"Порожнє поле → «Введіть email»"},
 {id:"EM-03",p:"P1",s:"Major",t:"Без @ → помилка формату",d:"userexample.com"},
@@ -396,84 +398,51 @@ const DATA=[
 {id:"EM-05",p:"P2",s:"Minor",t:"Домен без крапки → помилка (або задокументувати поведінку)",d:"user@example"},
 {id:"EM-06",p:"P2",s:"Minor",t:"Подвійна @, дві крапки поспіль, крапка на початку → помилка",d:"a@@b.com · a..b@c.com · .a@b.com"},
 {id:"EM-07",p:"P2",s:"Major",t:"Пробіли на початку/в кінці обрізаються (trim), вхід успішний",d:"␣user@example.com␣"},
-{id:"EM-08",p:"P2",s:"Minor",t:"Пробіл усередині → помилка",d:"us er@example.com"},
-{id:"EM-09",p:"P2",s:"Major",t:"Регістр не важливий: той самий акаунт, що й у нижньому регістрі",d:"User@Example.COM"},
-{id:"EM-10",p:"P3",s:"Minor",t:"Допустимі символи приймаються: крапка, дефіс, _, +, піддомени",d:"first.last+qa@mail.co.uk"},
-{id:"EM-11",p:"P3",s:"Minor",t:"Кирилиця / CJK / емодзі → помилка або коректна обробка (за вимогами)",d:"тест@пошта.укр · 用户@例子.中国"},
-{id:"EM-12",p:"P3",s:"Minor",t:"Довжина: 254 символи приймається, 255+ відхиляється без падіння"},
-{id:"EM-13",p:"P3",s:"Minor",t:"Вставка (Ctrl+V) і автозаповнення працюють; type=\"email\", autocomplete=\"email\""},
 ]},
-{key:"password",g:"fields",title:"Поле Пароль",items:[
+{key:"password",g:"fields",title:"Поле Пароль",hidden:6,items:[
 {id:"PW-01",p:"P1",s:"Critical",t:"Валідний пароль приймається",d:"[мін. довжина], напр. Qa12345!"},
 {id:"PW-02",p:"P1",s:"Major",t:"Порожнє поле → «Введіть пароль»"},
 {id:"PW-03",p:"P1",s:"Major",t:"Межі довжини: [мін]−1 → помилка; [мін] і [макс] → ок; [макс]+1 → помилка"},
 {id:"PW-04",p:"P2",s:"Minor",t:"Вимоги до пароля показані до введення і перевіряються (цифра, літера, спецсимвол — за вимогами)"},
 {id:"PW-05",p:"P1",s:"Critical",t:"Символи маскуються (•••), type=\"password\""},
 {id:"PW-06",p:"P2",s:"Minor",t:"Кнопка «показати/сховати» (👁) працює і не змінює значення"},
-{id:"PW-07",p:"P2",s:"Critical",t:"Регістр має значення: інший регістр → невдалий вхід",d:"Qa12345! ≠ qa12345!"},
-{id:"PW-08",p:"P2",s:"Major",t:"Пробіли на початку/в кінці/всередині — поведінка за вимогами (не обрізати мовчки)"},
-{id:"PW-09",p:"P2",s:"Major",t:"Слабкі паролі відхиляються (якщо є політика)",d:"123456 · password · пароль = email"},
-{id:"PW-10",p:"P3",s:"Minor",t:"Кирилиця, спецсимволи, емодзі → поведінка за вимогами, без падіння",d:"Пароль1! · p@ss😀word"},
-{id:"PW-11",p:"P2",s:"Critical",t:"Пароль не потрапляє в URL, консоль, тексти помилок"},
-{id:"PW-12",p:"P3",s:"Trivial",t:"Попередження про Caps Lock (якщо передбачено)"},
 ]},
-{key:"confirm",g:"fields",title:"Поле Підтвердження пароля",items:[
+{key:"confirm",g:"fields",title:"Поле Підтвердження пароля",hidden:4,items:[
 {id:"CF-01",p:"P1",s:"Critical",t:"Збігається з паролем → форма відправляється"},
 {id:"CF-02",p:"P1",s:"Critical",t:"Не збігається → «Паролі не збігаються», акаунт не створюється / вхід не виконується"},
 {id:"CF-03",p:"P1",s:"Major",t:"Порожнє при заповненому паролі → помилка"},
 {id:"CF-04",p:"P2",s:"Major",t:"Відрізняється лише регістром → помилка",d:"Qa12345! / qa12345!"},
-{id:"CF-05",p:"P2",s:"Minor",t:"Відрізняється пробілом у кінці → помилка (обидва поля обробляються однаково)"},
-{id:"CF-06",p:"P2",s:"Major",t:"Змінити пароль після заповнення підтвердження → перевірка збігу оновлюється"},
-{id:"CF-07",p:"P3",s:"Trivial",t:"Маскування і кнопка «показати» працюють так само, як у полі Пароль"},
-{id:"CF-08",p:"P3",s:"Trivial",t:"Вставка в поле підтвердження — поведінка за вимогами (дозволена / заборонена)"},
 ]},
-{key:"submit",g:"form",title:"Відправка форми",items:[
+{key:"submit",g:"form",title:"Відправка форми",hidden:5,items:[
 {id:"SUB-01",p:"P1",s:"Critical",t:"Валідні дані → успіх і перехід на [сторінку після входу]"},
 {id:"SUB-02",p:"P1",s:"Major",t:"Невірний пароль і неіснуючий email → однакове загальне повідомлення (не розкривати, чи є акаунт)"},
 {id:"SUB-03",p:"P1",s:"Major",t:"Вже зареєстрований email (якщо форма створює акаунт) → зрозуміла помилка"},
 {id:"SUB-04",p:"P2",s:"Major",t:"Подвійний клік → один запит; кнопка неактивна, поки йде запит"},
 {id:"SUB-05",p:"P2",s:"Major",t:"Немає мережі / сервер 500 → зрозуміле повідомлення, кнопка знову активна"},
-{id:"SUB-06",p:"P2",s:"Minor",t:"Після помилки email лишається у полі, паролі очищаються"},
-{id:"SUB-07",p:"P2",s:"Critical",t:"DevTools → Network: запит POST по HTTPS, пароля немає в URL"},
-{id:"SUB-08",p:"P2",s:"Major",t:"Багато невдалих спроб → обмеження / капча / блокування (за вимогами)",d:"напр. 5 невдалих спроб → блокування на 15 хв"},
-{id:"SUB-09",p:"P3",s:"Minor",t:"«Назад» у браузері після входу не повертає форму з даними"},
-{id:"SUB-10",p:"P2",s:"Major",t:"Під час блокування видно, коли можна спробувати знову; після [N хв] вхід із правильним паролем знову працює"},
 ]},
-{key:"forgot",g:"links",title:"Посилання «Забули пароль?»",items:[
+{key:"forgot",g:"links",title:"Посилання «Забули пароль?»",hidden:3,items:[
 {id:"FP-01",p:"P1",s:"Major",t:"Посилання видиме, клікабельне і веде на сторінку відновлення"},
 {id:"FP-02",p:"P1",s:"Critical",t:"Існуючий email → лист зі скиданням пароля приходить"},
 {id:"FP-03",p:"P2",s:"Major",t:"Неіснуючий email → те саме нейтральне повідомлення (не розкривати)"},
-{id:"FP-04",p:"P2",s:"Major",t:"Посилання з листа одноразове і має термін дії"},
-{id:"FP-05",p:"P3",s:"Trivial",t:"Email із форми входу підставляється на сторінці відновлення (якщо передбачено)"},
-{id:"FP-06",p:"P3",s:"Minor",t:"Зі сторінки відновлення можна повернутися до входу"},
 ]},
-{key:"no-account",g:"links",title:"Посилання «Немає акаунта?»",items:[
+{key:"no-account",g:"links",title:"Посилання «Немає акаунта?»",hidden:1,items:[
 {id:"NA-01",p:"P1",s:"Major",t:"Веде на сторінку реєстрації"},
 {id:"NA-02",p:"P3",s:"Trivial",t:"Текст зрозумілий («Зареєструватися»), виглядає як посилання"},
-{id:"NA-03",p:"P3",s:"Minor",t:"Зі сторінки реєстрації є шлях назад до входу"},
 ]},
-{key:"help",g:"links",title:"Посилання «Потрібна допомога?»",items:[
+{key:"help",g:"links",title:"Посилання «Потрібна допомога?»",hidden:2,items:[
 {id:"HLP-01",p:"P2",s:"Major",t:"Веде на підтримку / FAQ / контакти або відкриває чат"},
 {id:"HLP-02",p:"P3",s:"Trivial",t:"Зовнішня сторінка відкривається в новій вкладці (rel=\"noopener\")"},
-{id:"HLP-03",p:"P3",s:"Minor",t:"mailto / телефон / месенджер коректні (якщо використовуються)"},
-{id:"HLP-04",p:"P3",s:"Minor",t:"Перехід у тій самій вкладці не губить введені дані без попередження"},
 ]},
-{key:"security",g:"sec",title:"Безпека, доступність, браузери",items:[
+{key:"security",g:"sec",title:"Безпека, доступність, браузери",hidden:3,items:[
 {id:"SEC-01",p:"P2",s:"Critical",t:"HTML/скрипт у полях не виконується",d:"<script>alert(1)<\/script>"},
 {id:"SEC-02",p:"P2",s:"Critical",t:"SQL-ін'єкція → звичайна помилка, без помилок БД",d:"' OR '1'='1' --"},
 {id:"SEC-03",p:"P2",s:"Major",t:"Помилки не показують технічних деталей (стек, SQL, ім'я користувача БД)"},
 {id:"A11Y-01",p:"P3",s:"Minor",t:"Скрінрідер читає підписи і помилки (aria-describedby / aria-live)"},
-{id:"A11Y-02",p:"P3",s:"Minor",t:"Контраст тексту, помилок і посилань достатній"},
-{id:"CB-01",p:"P3",s:"Major",t:"Верстка не «пливе»: Chrome, Firefox, Safari, Edge; Android, iOS і планшети"},
-{id:"CB-02",p:"P3",s:"Minor",t:"Менеджер паролів пропонує зберегти / заповнити (autocomplete=\"current-password\" / \"new-password\")"},
 ]},
-{key:"session",g:"ses",title:"Сесія: «Запам'ятати мене» і вихід",items:[
+{key:"session",g:"ses",title:"Сесія: «Запам'ятати мене» і вихід",hidden:3,items:[
 {id:"REM-01",p:"P1",s:"Major",t:"«Запам'ятати мене» увімкнено → після закриття й повторного відкриття браузера користувач залишається в акаунті"},
 {id:"REM-02",p:"P2",s:"Major",t:"«Запам'ятати мене» вимкнено → після закриття браузера сесія завершується"},
 {id:"REM-03",p:"P3",s:"Minor",t:"Чекбокс вмикається кліком по тексту, Space з клавіатури; стан за замовчуванням — за вимогами"},
-{id:"OUT-01",p:"P1",s:"Critical",t:"«Вийти» → сесію повністю завершено (кукі / токен видалено); «Назад» у браузері не показує кабінет"},
-{id:"OUT-02",p:"P1",s:"Critical",t:"Після виходу пряме посилання на кабінет → перенаправлення на сторінку входу"},
-{id:"OUT-03",p:"P3",s:"Minor",t:"Уже залогінений користувач відкриває сторінку входу → перенаправлення в кабінет (або за вимогами)"},
 ]},
 ];
 /* перевірки, об'єднані з іншими (старий id → новий): прогрес переноситься автоматично */
@@ -572,6 +541,11 @@ function rowHTML(it){
       '<button class="mark s'+(sh.length?' on':'')+'" data-act="shot" title="Додати скрін">📷</button>'+
     '</div></div>';
 }
+/* Демо-версія: у кожному розділі видно половину перевірок, решта — у повній версії */
+const lockWord=n=>n%10===1&&n%100!==11?'перевірка':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'перевірки':'перевірок');
+const lockHTML=n=>'<div class="locked" aria-label="Ще '+n+' '+lockWord(n)+' у повній версії">'+
+  '<div class="lk-bars" aria-hidden="true">'+'<i></i>'.repeat(Math.min(n,3))+'</div>'+
+  '<div class="lk-note"><b>🔒 Ще '+n+' '+lockWord(n)+'</b> — у повній версії чек-листа</div></div>';
 function render(){
   let html='';
   DATA.forEach(sec=>{
@@ -582,6 +556,7 @@ function render(){
     const todo=sec.items.filter(it=>!store.st[it.id]).length;
     html+='<div class="section'+(closed?' closed':'')+'" data-sec="'+sec.key+'">'+headHTML(sec)+
       '<div class="rows">'+sortItems(items).map(rowHTML).join('')+
+      (sec.hidden?lockHTML(sec.hidden):'')+
       (sec.opt&&todo?'<div class="sfoot"><button data-secna="'+sec.key+'">Не стосується продукту — позначити неперевірені N/A ('+todo+')</button></div>':'')+
       '</div></div>';
   });
