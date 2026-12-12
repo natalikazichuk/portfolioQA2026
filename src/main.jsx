@@ -36,11 +36,11 @@ function SkillLinks({ projects: ids, background, caseLink }) {
 
 const checklists = [
   { id: 'login-form', title: 'Login form testing', fields: 'Email · Password · Confirm password · Forgot password / No account / Need help links · Remember me · Logout',
-    meta: '77 checks · 10 sections · interactive · Ukrainian · printable A4', href: 'checklists/login-form.html', pages: 4 },
+    meta: '77 checks · 10 sections · interactive preview: half of the checks · Ukrainian · printable A4', href: 'checklists/login-form.html', pages: 4, openPages: 2 },
   { id: 'registration-login', title: 'Registration & login testing', fields: 'Registration · Login · Password recovery · Sessions · OAuth & 2FA · Security · UX & browsers · API',
-    meta: '237 checks · 30 sections · interactive · Ukrainian', href: 'checklists/registration-login.html' },
+    meta: '237 checks · 30 sections · interactive preview: half of the checks · Ukrainian', href: 'checklists/registration-login.html' },
   { id: 'google-form', title: 'Google Forms testing', fields: 'Settings & access · Question types · Validation · Sections & logic · Quiz · Responses & sheet · UX & accessibility · Security & data',
-    meta: '217 checks · 35 sections · interactive · Ukrainian', href: 'checklists/google-form.html' }
+    meta: '217 checks · 35 sections · interactive preview: half of the checks · Ukrainian', href: 'checklists/google-form.html' }
 ];
 
 const getView = () => (window.location.hash === '#recruiter' ? 'recruiter' : 'home');
@@ -241,8 +241,13 @@ function Home() {
             <span>{c.meta}</span>
           </div>
           {c.href && <a className="btn btn-ghost" href={`${import.meta.env.BASE_URL}${c.href}`} target="_blank" rel="noopener noreferrer">OPEN INTERACTIVE CHECKLIST <span>↗</span></a>}
-          {c.pages > 0 && <div className="a4-grid">
+          {c.pages > 0 && <div className="a4-grid" onContextMenu={e => e.preventDefault()} onDragStart={e => e.preventDefault()}>
             {Array.from({ length: c.pages }, (_, i) => {
+              if (i >= (c.openPages ?? c.pages)) return <div className="a4-page a4-locked" key={i} aria-label={`${c.title}, A4 page ${i + 1} of ${c.pages}: full version only`}>
+                <div className="a4-sk" aria-hidden="true">{Array.from({ length: 9 }, (_, k) => <i key={k} />)}</div>
+                <b>🔒 Full version</b>
+                <span>A4 · {i + 1}/{c.pages}</span>
+              </div>;
               const src = `${import.meta.env.BASE_URL}checklists/${c.id}/page-${i + 1}.webp`;
               return <a className="a4-page" key={i} href={src} target="_blank" rel="noopener noreferrer" aria-label={`${c.title}, A4 page ${i + 1} of ${c.pages}`}>
                 <img src={src} alt={`${c.title} checklist, A4 page ${i + 1} of ${c.pages}`} loading="lazy" width="1240" height="1754" />
