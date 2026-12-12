@@ -12,6 +12,11 @@ QA NK is a portfolio that demonstrates QA skills through an interactive product 
 - Snake Eye — web/data project
 - SchoolKingdoms — educational platform ([case study](docs/schoolkingdoms/README.md): bug report SK-BUG-143, [test automation](docs/schoolkingdoms/AUTOMATION.md): Playwright e2e + CI)
 
+## Checklists
+Interactive checklists (Ukrainian), open in the browser, progress saved locally:
+- [Registration & login](public/checklists/registration-login.html) — 237 checks, 30 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/registration-login.html))
+- [Google Forms](public/checklists/google-form.html) — 217 checks, 35 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/google-form.html))
+
 ## Roadmap
 - [ ] Portfolio shell
 - [ ] Project case studies

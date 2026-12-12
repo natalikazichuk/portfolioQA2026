@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Чек-лист — Реєстрація та авторизація</title>
+<meta name="claude:search" content="Інтерактивний QA-чек-лист для тестування авторизації: реєстрація, вхід, відновлення і зміна пароля, «Запам'ятати мене», сесії й вихід, OAuth і 2FA, безпека (CSRF, XSS, SQL-ін'єкції, перебір паролів, cookies), доступність, браузери та API. Вкладки за модулями, пошук, статуси пройдено / впало / N/A, нотатки, скріни, фільтри за пріоритетом і серйозністю, звіт. Схоже на тест-кейси або шаблон тестування логіну та реєстрації.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d2433;--soft:#6b7388;--paper:#f4f7fc;--card:#fff;--line:#e3e9f3;
+  --blue:#2f67d8;--blue-d:#2552b0;--good:#2fa96a;--good-bg:#e5f7ee;--bad:#e0554f;--bad-bg:#fceceb;
+  --na:#8a90a6;--na-bg:#eef0f5;--s1:#a3123a;--s2:#d0562a;--s3:#a8780c;--s4:#6f7a99;--amber:#e0a42a;--p1:#e0554f;--p2:#e0a42a;--p3:#7a86a8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:light}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;padding:0}
+body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fafcff 0%,#f1f5fb 100%) fixed;
+  padding:14px;padding-bottom:60px;display:flex;flex-direction:column;align-items:center}
+.wrap{width:100%;max-width:820px}
+h1,h2,h3{font-family:'Manrope',sans-serif;font-weight:800;margin:0}
+
+/* icons */
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px rgba(40,60,110,.07)}
+
+/* title row */
+.top{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:2px 2px 12px}
+.logo{width:44px;height:44px;flex:none}
+.ttl{flex:1 1 0;min-width:0}
+.ttl h1{font-size:clamp(17px,5.6vw,26px);line-height:1.15;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl p{margin:2px 0 0;color:var(--soft);font-weight:600;font-size:clamp(11.5px,3.3vw,14.5px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badges{display:flex;gap:8px;flex:1 0 100%}
+.badge{border-radius:12px;padding:0 10px;font-weight:800;font-size:14px;display:inline-flex;gap:6px;align-items:center;height:36px;position:relative}
+.badge .ic{width:17px;height:17px}
+.badge select{appearance:none;-webkit-appearance:none;border:none;outline:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23556' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right center/14px;
+  font:800 14px 'Manrope',sans-serif;color:inherit;padding:0 20px 0 0;height:100%;cursor:pointer}
+.badge.ver{background:#e7ecf6;color:#33405c}
+.badge.st{background:#dcf5e5;color:#1c8a4b}
+.badge.st.s-start{background:#e7ecf6;color:#4a5570}
+.badge.st.s-block{background:#fde5e3;color:#c1272d}
+.badge.st.s-done{background:#e3edff;color:#2552b0}
+
+/* tabs (заглушки) */
+.tabs{display:flex;gap:4px;padding:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:none;background:none;font:700 15px 'Manrope',sans-serif;color:var(--ink);padding:12px 16px;border-radius:13px;
+  display:inline-flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap}
+.tab .ic{width:20px;height:20px}
+.tab.on{background:linear-gradient(180deg,#3d7be8,#2757c4);color:#fff;box-shadow:0 5px 12px rgba(47,103,216,.35)}
+
+/* покриття */
+.cov{padding:12px 14px 4px;margin-bottom:12px;overflow:hidden;position:relative}
+.cov h2{font-size:16px;margin-bottom:9px}
+.cov-body{display:block}
+.cov-body::after{content:"";display:block;clear:both}
+.cov ul{list-style:none;margin:0;padding:0}
+.cov li{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:13px;margin:0 12px 9px 0}
+.cov li i{width:19px;height:19px;border-radius:6px;background:#2fa96a;display:grid;place-items:center;color:#fff;flex:none}
+.cov li i .ic{width:12px;height:12px;stroke-width:3.6}
+.hero{position:absolute;top:6px;right:10px;width:62px;height:57px}
+
+/* дані прогону */
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.mcard{padding:12px 12px 14px}
+.mcard .lb{display:flex;gap:8px;align-items:center;font-weight:800;font-size:15px;margin-bottom:9px}
+.mcard .lb .ic{width:21px;height:21px;color:var(--blue)}
+.fld{position:relative}
+.fld input{width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:11px 34px 11px 13px;font:600 15px 'Manrope',sans-serif;color:var(--ink);min-width:0}
+.fld input::placeholder{color:#8b93a8}
+.fld input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:transparent}
+.fld .ic{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--soft);pointer-events:none}
+
+/* статистика */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{display:flex;align-items:center;gap:9px;border-radius:16px;padding:13px 11px;border:1.5px solid var(--line);background:#fff;min-width:0}
+.sico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.sico .ic{width:22px;height:22px;stroke-width:2.6}
+.stat b{display:block;font-size:28px;font-weight:800;line-height:1;color:var(--ink)}
+.stat span.lbl{font-size:14px;font-weight:700;line-height:1.2}
+.stat.pass{background:#f0fbf4;border-color:#b9e6cb}.stat.pass .sico{background:#2fa96a}.stat.pass .lbl{color:#1c8a4b}
+.stat.fail{background:#fff3f2;border-color:#f1c0bd}.stat.fail .sico{background:#e0554f}.stat.fail .lbl{color:#c1272d}
+.stat.na{background:#f4f6fa;border-color:#d5dbe7}.stat.na .sico{background:#8a90a6}.stat.na .lbl{color:#5f667c}
+.stat.all{background:#eef4ff;border-color:#a9c4f5}.stat.all .sico{background:none;color:var(--blue)}.stat.all .sico .ic{width:36px;height:36px;stroke-width:2.2}.stat.all .lbl{color:#1f3f86}
+@media(max-width:440px){.summary{grid-template-columns:1fr 1fr}}
+
+/* прогрес */
+.prog{padding:16px 18px;margin-bottom:14px}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.prow+.prow{margin-top:12px}
+.prog h3{font-size:18px}
+.pct{font-weight:600;font-size:15px;text-align:right}
+.pct b{font-size:19px;font-weight:800}
+.pbar{height:14px;background:#e2e7f0;border-radius:8px;overflow:hidden;display:flex;flex:1;min-width:60px}
+.pbar .pg{height:100%;transition:width .4s}
+.pbar .pg.p{background:linear-gradient(90deg,#2fa96a,#6fd9a3)}
+.pbar .pg.f{background:linear-gradient(90deg,#e0554f,#ff9d97)}
+.pbar .pg.n{background:#8a90a6}
+.psub{font-weight:700;font-size:15px;white-space:nowrap;display:flex;gap:4px;align-items:center}
+.psub .g{color:#2fa96a}.psub .r{color:#e0554f}
+
+/* фільтри */
+.frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.fb{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:11px 13px;font:700 15px 'Manrope',sans-serif;color:var(--ink);
+  display:inline-flex;gap:7px;align-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(40,60,110,.05);flex:1 1 auto;justify-content:center;white-space:nowrap}
+.fb .ic{width:20px;height:20px}
+.fb.on{background:linear-gradient(180deg,#3d7be8,#2757c4);border-color:#2757c4;color:#fff}
+.fb[data-f=fail]:not(.on){color:#c1272d;border-color:#f1c0bd}
+.fb[data-f=pass]:not(.on){color:#1c8a4b;border-color:#b9e6cb}
+.chip{flex:0 0 auto}
+.chip .box{width:20px;height:20px;border-radius:6px;border:1.8px solid #c3cad9;background:#fff;display:grid;place-items:center;flex:none}
+.chip .box::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2.6px 2.6px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}
+.chip.on{background:#eaf1fd;border-color:#9db9ee;color:var(--ink)}
+.chip.on .box{background:var(--blue);border-color:var(--blue)}.chip.on .box::after{opacity:1}
+.chip .fl{color:#e0554f}.chip .st{color:#e0a42a}
+.sort{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--soft)}
+.sort select{appearance:none;-webkit-appearance:none;border:1.5px solid var(--line);border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7388' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 9px center/18px;
+  padding:11px 34px 11px 13px;font:700 15px 'Manrope',sans-serif;color:var(--ink)}
+
+/* панель дій */
+.tbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.tbtn{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:11px 14px;font:700 15px 'Manrope',sans-serif;
+  color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 2px 6px rgba(40,60,110,.05);flex:1 1 auto;justify-content:center;white-space:nowrap}
+.tbtn .ic{width:20px;height:20px;color:var(--blue)}
+.tbtn:active{transform:translateY(1px)}
+.tbtn.danger{color:#c1272d;border-color:#f1b8b5}
+.tbtn.danger .ic{color:#e0554f}
+
+/* sections */
+.section{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:14px;overflow:hidden;
+  box-shadow:0 4px 18px rgba(40,60,110,.07)}
+.shead{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none}
+.shead h3{font-size:18px;flex:1}
+.schip{font-family:'Manrope';font-size:13px;color:var(--soft);background:var(--paper);border-radius:20px;padding:3px 10px}
+.smini{width:70px;height:8px;background:var(--paper);border-radius:6px;overflow:hidden;flex:none}
+.smini span{display:block;height:100%;background:var(--good);transition:width .4s}
+.caret{color:var(--soft);font-size:14px;transition:transform .2s}
+.section.closed .caret{transform:rotate(-90deg)}
+.section.closed .rows{display:none}
+.rows{border-top:1px solid var(--line)}
+
+.row{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row.pass{background:var(--good-bg)}
+.row.fail{background:var(--bad-bg)}
+.row.na{background:var(--na-bg)}.row.na .rtext{color:var(--na);text-decoration:line-through}
+.rid{font-family:'Manrope';font-size:12px;color:var(--blue-d);background:#eaf1fc;border-radius:8px;padding:3px 7px;flex:none;margin-top:2px}
+.prio{font-size:10px;font-weight:800;color:#fff;border-radius:6px;padding:2px 6px;flex:none;margin-top:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend .prio,.legend .sev{margin:0;font-size:10px;border-radius:6px;padding:1px 6px}
+.prio.P1{background:var(--p1)}.prio.P2{background:var(--p2)}.prio.P3{background:var(--p3)}
+.tags{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:none;margin-top:2px;width:62px}
+.tags button{font:800 10px 'Manrope',sans-serif;border-radius:6px;padding:2px 5px;cursor:pointer;text-align:center;line-height:1.35}
+.tags .prio{margin:0;border:1px solid transparent}
+.sev{background:#fff;border:1.5px solid currentColor}
+.sev.Critical{color:var(--s1)}.sev.Major{color:var(--s2)}.sev.Minor{color:var(--s3)}.sev.Trivial{color:var(--s4)}
+.tags button.edited{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--blue)}
+.tags button:focus-visible,.shead:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sfail{font-family:'Manrope';font-size:12px;color:#fff;background:var(--bad);border-radius:20px;padding:2px 9px}
+.rbody{flex:1;min-width:0}
+.rtext{font-weight:700;font-size:14.5px;line-height:1.35}
+.rdata{margin-top:4px;font:600 12.5px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--soft);word-break:break-word}
+.note{margin-top:6px;width:100%;border:1px dashed var(--line);border-radius:8px;padding:6px 9px;
+  font:600 13px 'Manrope';color:var(--ink);background:#fff;display:none}
+.row.noteon .note{display:block}
+.acts{display:flex;gap:6px;flex:none}
+.mark{width:38px;height:38px;border-radius:11px;border:2px solid var(--line);background:#fff;font-size:17px;
+  cursor:pointer;display:grid;place-items:center;color:var(--soft)}
+.mark.p.on{background:var(--good);border-color:var(--good);color:#fff}
+.mark.f.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.mark.x{font-size:11px;font-weight:800}
+.mark.x.on{background:var(--na);border-color:var(--na);color:#fff}
+.mark.n{font-size:15px}
+.mark.n.on{background:var(--amber);border-color:var(--amber);color:#fff}
+
+.mark.s{font-size:15px}
+.mark.s.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.row.drop{outline:3px dashed var(--blue);outline-offset:-3px}
+.row.active .rid{background:var(--blue);color:#fff}
+
+/* скріни */
+.shots{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.shot{position:relative}
+.shot img{display:block;width:84px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+.shot button{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:none;
+  background:var(--bad);color:#fff;font:800 12px 'Manrope';cursor:pointer;display:grid;place-items:center}
+.lightbox{position:fixed;inset:0;background:rgba(15,20,35,.88);display:none;align-items:center;justify-content:center;z-index:60;padding:20px;cursor:zoom-out}
+.lightbox.on{display:flex}
+.lightbox img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.lightbox span{position:absolute;top:14px;left:50%;transform:translateX(-50%);color:#fff;font-weight:800;font-size:13px}
+
+.foot{text-align:center;color:var(--soft);font-size:12px;font-weight:700;margin-top:10px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#20232e;color:#fff;
+  padding:11px 18px;border-radius:12px;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.on{opacity:1}
+/* ── Друк на A4: без кнопок, з квадратиками для відміток ручкою ── */
+@media print{
+  @page{size:A4;margin:11mm 11mm 12mm}
+  html,body{background:#fff}
+  body{padding:0;display:block;font-size:12px}
+  .wrap{max-width:none}
+  .row.pass,.row.fail,.row.na,.prio,.sev,.rid,.sico{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ttl h1{font-size:20px}.card{box-shadow:none}.meta{margin-bottom:6px}
+  .tabs,.cov,.badges,.summary,.prog,.frow,.tbar,.hero,.fld .ic,.toast,.lightbox,.acts,.note,.caret,.smini,.schip,.mark,.foot{display:none!important}
+  .section{box-shadow:none;border-radius:10px;margin:10px 0 0;break-inside:auto}
+  .section.closed .rows{display:block}
+  .shead{padding:9px 12px;break-after:avoid;background:#f4f6fb;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .shead h3{font-size:14px}
+  .row{padding:7px 12px;gap:8px;break-inside:avoid;align-items:center}
+  .rtext{font-size:12px;font-weight:700}
+  .rdata{font-size:10.5px;margin-top:2px}
+  .rid{font-size:10px}
+  .tags{flex-direction:row;width:auto;margin-top:0}.tags button{font-size:9px;padding:1px 4px}.tags .prio{min-width:22px}.tags .sev{min-width:50px}.tags button.edited{box-shadow:none}
+  .sfail{display:none}
+  .row::after{content:"☐ ✔   ☐ ✖   ☐ N/A";white-space:pre;flex:none;font:700 11px 'Manrope',sans-serif;color:#6b6f80}
+  .shots img{width:120px;height:auto}
+  .shot button{display:none}
+}
+@media(max-width:520px){.rid{display:none}.ttl h1{font-size:23px}.row{flex-wrap:wrap}.rbody{flex-basis:calc(100% - 40px)}.acts{width:100%;justify-content:flex-end}.mark{width:40px;height:40px}.tags{flex-direction:row;width:auto;flex-basis:100%}.tags button{min-width:58px}}
+
+/* вкладки-модулі, пошук, опційні розділи, водяний знак */
+.tab .cnt{font-size:12px;font-weight:800;background:rgba(40,60,110,.08);border-radius:10px;padding:1px 7px}
+.tab.on .cnt{background:rgba(255,255,255,.25)}
+.srch{flex:1 1 240px}
+.srch .ic{left:12px;right:auto}
+.srch input{padding-left:38px}
+.opt{font-size:11px;font-weight:800;color:#7a5b00;background:#fff1cf;border-radius:20px;padding:2px 8px;flex:none}
+.sfoot{padding:10px 16px;border-top:1px solid var(--line);text-align:right}
+.sfoot button{border:1.5px dashed #c3cad9;background:#fff;border-radius:10px;padding:8px 12px;font:700 13px 'Manrope',sans-serif;color:var(--soft);cursor:pointer}
+.empty{padding:28px;text-align:center;color:var(--soft);font-weight:700;margin-bottom:14px}
+.cov li b{color:var(--soft);font-weight:700}
+.wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;user-select:none;z-index:40;overflow:hidden}
+.wm span{font:800 clamp(150px,40vw,420px)/1 'Manrope',sans-serif;color:#808080;opacity:.35;transform:rotate(-30deg);letter-spacing:-.04em;mix-blend-mode:multiply}
+@media print{.wm{display:grid!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sfoot,.empty{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wm" aria-hidden="true"><span>NK</span></div>
+<div class="wrap">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-userplus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2"/><path d="M16 7l3 3"/><path d="M18.5 4.5l2 2"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+<symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></symbol>
+<symbol id="i-checkcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="8 12 11 15 16 9"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><line x1="6" y1="12" x2="18" y2="12"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="14" y2="16"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" fill="currentColor"/><line x1="4" y1="22" x2="4" y2="15"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="15"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-11V3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+</defs></svg>
+
+  <div class="top">
+    <svg class="logo" viewBox="0 0 52 52" aria-hidden="true"><rect x="8" y="9" width="36" height="38" rx="6" fill="#fff" stroke="#2757c4" stroke-width="3.5"/><rect x="18" y="4" width="16" height="9" rx="3" fill="#2757c4"/><path d="M14 23l3.5 3.5L24 20M14 34l3.5 3.5L24 31" stroke="#2fa96a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 24h9M29 35h9" stroke="#b9c6e0" stroke-width="3" stroke-linecap="round"/></svg>
+    <div class="ttl">
+      <h1>Реєстрація та авторизація</h1>
+      <p>QA чек-лист: вхід, відновлення доступу, сесії та безпека</p>
+    </div>
+    <div class="badges">
+      <span class="badge ver"><select data-meta="ver" aria-label="Версія"><option selected>v2.0</option><option>v1.10</option><option>v1.9</option><option>v1.8</option></select></span>
+      <span class="badge st" id="stBadge"><svg class="ic"><use href="#i-flask"/></svg><select data-meta="status" id="stSel" aria-label="Статус"><option value="start">Not Started</option><option value="test" selected>In Testing</option><option value="block">Blocked</option><option value="done">Done</option></select></span>
+    </div>
+  </div>
+
+  <div class="tabs card" role="tablist" id="tabs"></div>
+
+  <div class="cov card">
+    <h2>Покриття перевірками</h2>
+    <div class="cov-body">
+      <svg class="hero" viewBox="0 0 130 112" aria-hidden="true"><ellipse cx="62" cy="62" rx="52" ry="46" fill="#e8f0fd"/><path d="M78 8c10-4 20 4 18 16-10 4-20-4-18-16z" fill="#bcd3f6"/><path d="M102 22c9-2 15 6 12 15-9 2-15-5-12-15z" fill="#d3e3fa"/><path d="M16 44c-6-8 0-17 9-16 3 9-1 16-9 16z" fill="#cfe0f9"/><rect x="22" y="22" width="76" height="52" rx="6" fill="#2f67d8"/><rect x="27" y="27" width="66" height="42" rx="3" fill="#e9f1ff"/><circle cx="60" cy="40" r="7" fill="#2f67d8"/><path d="M48 56c0-8 24-8 24 0v2H48z" fill="#2f67d8"/><rect x="36" y="60" width="48" height="7" rx="3.5" fill="#fff" stroke="#9db9ee"/><g fill="#2f67d8"><circle cx="43" cy="63.5" r="1.5"/><circle cx="49" cy="63.5" r="1.5"/><circle cx="55" cy="63.5" r="1.5"/><circle cx="61" cy="63.5" r="1.5"/></g><path d="M6 80h104l-7 11H13z" fill="#9db9ee"/><rect x="40" y="82" width="36" height="3" rx="1.5" fill="#7f9fdc"/><path d="M92 50l17 6v14c0 12-8 20-17 24-9-4-17-12-17-24V56z" fill="#f5b83d"/><path d="M92 50l17 6v14c0 12-8 20-17 24z" fill="#e9a21d"/><rect x="85.5" y="68" width="13" height="10" rx="2" fill="#fff"/><path d="M88.5 68v-3.5a3.5 3.5 0 0 1 7 0V68" stroke="#fff" stroke-width="2.4" fill="none"/></svg>
+      <ul id="covList"></ul>
+    </div>
+  </div>
+
+  <div class="meta">
+    <label class="mcard card"><span class="lb"><svg class="ic"><use href="#i-box"/></svg>Продукт</span><span class="fld"><input data-meta="product" placeholder="назва / URL"><svg class="ic"><use href="#i-ext"/></svg></span></label>
+    <label class="mcard card"><span class="lb"><svg class="ic"><use href="#i-code"/></svg>Збірка / Версія</span><span class="fld"><input data-meta="build" placeholder="напр. 1.10"></span></label>
+    <label class="mcard card"><span class="lb"><svg class="ic"><use href="#i-monitor"/></svg>Середовище</span><span class="fld"><input data-meta="env" placeholder="ОС · браузер"><svg class="ic"><use href="#i-down"/></svg></span></label>
+    <label class="mcard card"><span class="lb"><svg class="ic"><use href="#i-user"/></svg>Тестувальник</span><span class="fld"><input data-meta="tester" placeholder="ім'я"></span></label>
+  </div>
+
+  <div class="summary">
+    <div class="stat pass"><span class="sico"><svg class="ic"><use href="#i-check"/></svg></span><div><b id="cPass">0</b><span class="lbl">Пройдено</span></div></div>
+    <div class="stat fail"><span class="sico"><svg class="ic"><use href="#i-x"/></svg></span><div><b id="cFail">0</b><span class="lbl">Впало</span></div></div>
+    <div class="stat na"><span class="sico"><svg class="ic"><use href="#i-minus"/></svg></span><div><b id="cNa">0</b><span class="lbl">N/A</span></div></div>
+    <div class="stat all"><span class="sico"><svg class="ic"><use href="#i-clip"/></svg></span><div><b id="cAll">0</b><span class="lbl">Усього</span></div></div>
+  </div>
+
+  <div class="prog card">
+    <div class="prow"><h3 id="progTtl">Прогрес тестування</h3><div class="pct" id="pctTxt"><b>0%</b> перевірено</div></div>
+    <div class="prow">
+      <div class="pbar"><span class="pg p" id="pgP" style="width:0"></span><span class="pg f" id="pgF" style="width:0"></span><span class="pg n" id="pgN" style="width:0"></span></div>
+      <div class="psub" id="pctSub">0 <span class="g">✔</span> / 0 <span class="r">✖</span> / 0 N/A</div>
+    </div>
+  </div>
+
+  <div class="frow">
+    <button class="fb on" data-f="all"><svg class="ic"><use href="#i-checkcircle"/></svg>Усі (<span id="fAll">0</span>)</button>
+    <button class="fb" data-f="todo"><svg class="ic"><use href="#i-clock"/></svg>Лишились (<span id="fTodo">0</span>)</button>
+    <button class="fb" data-f="fail"><svg class="ic"><use href="#i-xcircle"/></svg>Впали (<span id="fFail">0</span>)</button>
+    <button class="fb" data-f="pass"><svg class="ic"><use href="#i-checkcircle"/></svg>Пройдені (<span id="fPass">0</span>)</button>
+  </div>
+  <div class="frow">
+    <button class="fb chip" data-chip="P1" aria-pressed="false"><span class="box"></span><span class="fl"><svg class="ic"><use href="#i-flag"/></svg></span>Лише P1</button>
+    <button class="fb chip" data-chip="Critical" aria-pressed="false"><span class="box"></span><span class="st"><svg class="ic"><use href="#i-star"/></svg></span>Лише Critical</button>
+    <label class="sort">Сортувати:
+      <select id="sortSel"><option value="order">За порядком</option><option value="prio">За пріоритетом</option><option value="sev">За серйозністю</option><option value="status">За статусом</option></select>
+    </label>
+  </div>
+  <div class="frow">
+    <label class="fld srch"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Пошук: текст або ID (напр. CSRF, RP-03)" aria-label="Пошук перевірок"></label>
+  </div>
+
+  <div class="tbar">
+    <button class="tbtn" id="btnSum"><svg class="ic"><use href="#i-bars"/></svg>Підсумок</button>
+    <button class="tbtn" id="btnRep"><svg class="ic"><use href="#i-file"/></svg>Звіт</button>
+    <button class="tbtn" id="btnOpen" title="Розгорнути всі розділи"><svg class="ic"><use href="#i-down"/></svg>Розгорнути все</button>
+    <button class="tbtn" id="btnClose" title="Згорнути всі розділи"><svg class="ic"><use href="#i-up"/></svg>Згорнути все</button>
+    <button class="tbtn danger" id="resetBtn"><svg class="ic"><use href="#i-redo"/></svg><span id="resetLbl">Скинути</span></button>
+  </div>
+
+  <div id="sections"></div>
+
+  <div class="foot">
+    ✔ — пройдено · ✖ — впало · N/A — не стосується продукту · ✎ — нотатка / номер дефекту.<br>
+    📷 — додати скрін: вибрати файл, перетягнути на рядок або клікнути рядок і натиснути Ctrl+V. «Звіт» — HTML-звіт з дефектами і скрінами.<br>
+    Вкладки вгорі показують один модуль; лічильники й прогрес рахуються для вибраної вкладки. Розділи з позначкою «якщо є» можна одним кліком позначити N/A.<br>
+    <div class="legend">
+      <b>Пріоритет</b> (як терміново перевірити / виправити):
+      <span><b class="prio P1">P1</b> перевіряти першим</span><span><b class="prio P2">P2</b> важливо</span><span><b class="prio P3">P3</b> крайній випадок</span>
+    </div>
+    <div class="legend">
+      <b>Серйозність</b> (наскільки зламано, якщо перевірка впала):
+      <span><b class="sev Critical">Critical</b> вхід неможливий / безпека</span><span><b class="sev Major">Major</b> основна функція працює неправильно</span>
+      <span><b class="sev Minor">Minor</b> є обхідний шлях</span><span><b class="sev Trivial">Trivial</b> косметика</span>
+    </div>
+    Клік по значку пріоритету чи серйозності змінює його під ваш продукт (змінені обведені синім). Клік по заголовку розділу (або Enter) згортає / розгортає його.<br>
+    Прогрес зберігається на цьому пристрої (localStorage, скріни — IndexedDB).<br>
+    Як адаптувати шаблон: змініть масив <code>DATA</code> у кінці файлу (мінімальна довжина пароля, тексти помилок, адреси сторінок). Значення в [дужках] — з вимог вашого продукту.
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lightbox" id="lightbox"><span id="lbCap"></span><img id="lbImg" alt=""></div>
+<input type="file" id="shotInput" accept="image/*" multiple hidden>
+
+<script>
+/* ── ДАНІ ──────────────────────────────────────────────────────────────
+   GROUPS — модулі (вкладки). DATA — розділи: key (стабільний ключ), g (модуль),
+   title, opt (розділ «якщо є» — з кнопкою «усе N/A»), items.
+   Перевірка: id (стабільний — за ним зберігається прогрес), p — пріоритет, s — серйозність,
+   t — що зробити → очікуваний результат, d — тестові дані.
+   Значення в [дужках] — підставте з вимог свого продукту. */
+const GROUPS=[
+{id:"reg",name:"Реєстрація",ic:"userplus"},
+{id:"login",name:"Вхід",ic:"lock"},
+{id:"rec",name:"Відновлення",ic:"mail"},
+{id:"ses",name:"Сесії",ic:"clock"},
+{id:"ext",name:"OAuth і 2FA",ic:"key"},
+{id:"sec",name:"Безпека",ic:"shield"},
+{id:"qa",name:"UX і браузери",ic:"monitor"},
+{id:"api",name:"API",ic:"code"},
+];
+const DATA=[
+
+/* ═════════ РЕЄСТРАЦІЯ ═════════ */
+{key:"reg-ui",g:"reg",title:"Реєстрація: вигляд і поведінка форми",items:[
+{id:"RUI-01",p:"P1",s:"Critical",t:"Сторінка реєстрації відкривається без помилок у консолі; усі поля, чекбокс згоди, кнопка «Зареєструватися» і посилання «Вже є акаунт? Увійти» видимі"},
+{id:"RUI-02",p:"P2",s:"Minor",t:"Усі поля мають підпис (label) і зрозумілий placeholder; обов'язкові позначені *; вимоги до пароля видно до початку введення"},
+{id:"RUI-03",p:"P1",s:"Major",t:"Порожня форма + «Зареєструватися» → помилки біля кожного обов'язкового поля, запит не йде"},
+{id:"RUI-04",p:"P3",s:"Minor",t:"Tab іде по порядку полів → чекбокси → кнопка → посилання; фокус видно; Enter відправляє форму"},
+{id:"RUI-05",p:"P2",s:"Minor",t:"Валідація при виході з поля і при відправці дає однакові тексти; помилка зникає, щойно поле виправлено"},
+{id:"RUI-06",p:"P2",s:"Major",t:"Після помилки (валідації чи сервера) введені дані зберігаються, крім паролів"},
+{id:"RUI-07",p:"P2",s:"Major",t:"Подвійний клік «Зареєструватися» → один запит і один акаунт; кнопка неактивна під час запиту"},
+{id:"RUI-08",p:"P2",s:"Major",t:"Немає мережі / сервер 500 → зрозуміле повідомлення, дані не губляться, можна повторити"},
+]},
+
+{key:"reg-email",g:"reg",title:"Реєстрація: поле Email",items:[
+{id:"RE-01",p:"P1",s:"Critical",t:"Новий валідний email → реєстрація успішна",d:"qa+[дата]@example.com"},
+{id:"RE-02",p:"P1",s:"Critical",t:"Уже зареєстрований email → другий акаунт не створюється; повідомлення за вимогами і не розкриває зайвого (напр. «Перевірте пошту»)"},
+{id:"RE-03",p:"P1",s:"Major",t:"Зайнятий email в іншому регістрі теж вважається зайнятим",d:"User@Example.COM"},
+{id:"RE-04",p:"P2",s:"Major",t:"Пробіли на початку/в кінці обрізаються (trim); email із пробілами не створює дубль"},
+{id:"RE-05",p:"P1",s:"Major",t:"Невалідні формати → помилка формату біля поля",d:"userexample.com · user@ · @example.com · a@@b.com · a..b@c.com · us er@x.com"},
+{id:"RE-06",p:"P3",s:"Minor",t:"Довжина: 254 символи приймається, 255+ відхиляється без падіння"},
+{id:"RE-07",p:"P3",s:"Minor",t:"Допустимі символи приймаються: крапка, дефіс, _, +, піддомени",d:"first.last+qa@mail.co.uk"},
+{id:"RE-08",p:"P3",s:"Minor",t:"Кирилиця / IDN-домени → поведінка за вимогами й однакова з формою входу",d:"тест@пошта.укр"},
+{id:"RE-09",p:"P3",s:"Minor",t:"Одноразові пошти блокуються (якщо передбачено)",d:"@mailinator.com · @10minutemail.com"},
+{id:"RE-10",p:"P3",s:"Minor",t:"type=\"email\", autocomplete=\"email\"; на телефоні відкривається клавіатура з @"},
+]},
+
+{key:"reg-fields",g:"reg",title:"Реєстрація: ім'я, логін, телефон та інші поля",opt:true,items:[
+{id:"RN-01",p:"P2",s:"Major",t:"Ім'я / прізвище: приймаються кирилиця, апостроф, дефіс, пробіл",d:"Олена-Марія · Ґонта · О'Брайен"},
+{id:"RN-02",p:"P2",s:"Minor",t:"Ім'я: порожнє (якщо обов'язкове), лише пробіли, лише цифри чи спецсимволи → помилка"},
+{id:"RN-03",p:"P3",s:"Minor",t:"Межі довжини імені: [мін] і [макс] → ок; [макс]+1 → помилка або обмеження введення, без падіння"},
+{id:"RN-04",p:"P2",s:"Major",t:"Логін (username): унікальний без урахування регістру; лише дозволені символи; зарезервовані імена відхиляються",d:"Admin · admin · support · root"},
+{id:"RN-05",p:"P2",s:"Major",t:"Телефон: маска / формат країни, +380, лише цифри, довжина; унікальність (якщо вимагається)",d:"+380 67 123 45 67 · 0671234567 · +38067"},
+{id:"RN-06",p:"P3",s:"Minor",t:"Дата народження / вік: майбутня дата, вік менший за мінімальний → помилка"},
+{id:"RN-07",p:"P3",s:"Minor",t:"Емодзі і дуже довгі значення не ламають верстку профілю, привітання й листів",d:"Іван😀 · 255 символів"},
+]},
+
+{key:"reg-pass",g:"reg",title:"Реєстрація: пароль і надійність",items:[
+{id:"RP-01",p:"P1",s:"Critical",t:"Пароль, що відповідає всім правилам, приймається",d:"Qa12345!"},
+{id:"RP-02",p:"P1",s:"Major",t:"Довжина: [мін]−1 → помилка; [мін] і [макс] → ок; [макс]+1 → помилка (рекомендовано мін. 8, макс. ≥ 64)"},
+{id:"RP-03",p:"P1",s:"Major",t:"Кожне правило складності окремо (велика / мала літера, цифра, спецсимвол — за вимогами) → конкретна помилка про те, чого бракує",d:"qa12345! · QA12345! · Qaqwerty! · Qa123456"},
+{id:"RP-04",p:"P2",s:"Major",t:"Поширені та зламані паролі відхиляються",d:"password · 12345678 · qwerty123 · Password1"},
+{id:"RP-05",p:"P2",s:"Minor",t:"Пароль, що збігається з email, логіном чи ім'ям, відхиляється або дає попередження"},
+{id:"RP-06",p:"P2",s:"Minor",t:"Індикатор надійності змінюється під час введення; слабкий пароль не показано «надійним»"},
+{id:"RP-07",p:"P2",s:"Minor",t:"Список вимог під полем підсвічує виконані правила в реальному часі"},
+{id:"RP-08",p:"P2",s:"Major",t:"Пробіли, кирилиця, спецсимволи, емодзі → поведінка за вимогами й однакова на реєстрації, вході та скиданні",d:"Пароль 1! · p@ss😀word"},
+{id:"RP-09",p:"P1",s:"Critical",t:"Символи маскуються (•••), type=\"password\"; «показати / сховати» працює і не змінює значення"},
+{id:"RP-10",p:"P2",s:"Major",t:"Вставка пароля (Ctrl+V) дозволена; autocomplete=\"new-password\"; менеджер паролів пропонує згенерувати й зберегти"},
+]},
+
+{key:"reg-confirm",g:"reg",title:"Реєстрація: підтвердження пароля",items:[
+{id:"RC-01",p:"P1",s:"Major",t:"Паролі збігаються → поле валідне"},
+{id:"RC-02",p:"P1",s:"Major",t:"Паролі не збігаються → «Паролі не збігаються» біля поля підтвердження",d:"Qa12345! / Qa12345?"},
+{id:"RC-03",p:"P2",s:"Minor",t:"Регістр і пробіли враховуються при порівнянні",d:"Qa12345! / qa12345!"},
+{id:"RC-04",p:"P2",s:"Minor",t:"Зміна першого пароля після заповнення підтвердження → перевірка збігу оновлюється"},
+{id:"RC-05",p:"P3",s:"Minor",t:"Порожнє підтвердження → помилка"},
+]},
+
+{key:"reg-terms",g:"reg",title:"Реєстрація: згода з умовами і розсилка",items:[
+{id:"RT-01",p:"P1",s:"Major",t:"Без згоди з умовами реєстрація неможлива; помилка біля чекбокса (перевірка і на сервері)"},
+{id:"RT-02",p:"P2",s:"Major",t:"Чекбокс згоди за замовчуванням не відмічений; вмикається кліком по тексту і пробілом"},
+{id:"RT-03",p:"P2",s:"Minor",t:"Посилання на Умови і Політику конфіденційності відкриваються (у новій вкладці) і не скидають введені дані"},
+{id:"RT-04",p:"P2",s:"Minor",t:"Згода на розсилку — окремий необов'язковий чекбокс, за замовчуванням вимкнений; вибір зберігається в профілі"},
+{id:"RT-05",p:"P3",s:"Minor",t:"Факт, час і версія згоди зберігаються (за вимогами, напр. GDPR)"},
+]},
+
+{key:"reg-submit",g:"reg",title:"Реєстрація: створення акаунта",items:[
+{id:"RS-01",p:"P1",s:"Critical",t:"Валідні дані → акаунт створено, повідомлення про успіх / перехід на [сторінку після реєстрації]"},
+{id:"RS-02",p:"P1",s:"Critical",t:"Після реєстрації вхід із цими даними працює (або спершу потрібне підтвердження email — за вимогами)"},
+{id:"RS-03",p:"P2",s:"Major",t:"Дані в профілі / БД збережено правильно: без зайвих пробілів, email у нижньому регістрі, телефон у єдиному форматі"},
+{id:"RS-04",p:"P2",s:"Major",t:"Одночасна реєстрація того самого email з двох вкладок → створюється лише один акаунт"},
+{id:"RS-05",p:"P3",s:"Minor",t:"«Назад» або оновлення сторінки після реєстрації не відправляє форму повторно"},
+{id:"RS-06",p:"P3",s:"Minor",t:"Уже залогінений користувач відкриває сторінку реєстрації → перенаправлення в кабінет (або за вимогами)"},
+]},
+
+{key:"reg-verify",g:"reg",title:"Реєстрація: підтвердження email",items:[
+{id:"RV-01",p:"P1",s:"Critical",t:"Після реєстрації лист підтвердження приходить на вказаний email за [N хв]"},
+{id:"RV-02",p:"P2",s:"Minor",t:"Лист: правильні відправник, тема, ім'я, мова; не потрапляє в спам; верстка в Gmail, Outlook і на телефоні"},
+{id:"RV-03",p:"P1",s:"Critical",t:"Перехід за посиланням → email підтверджено, зрозуміле повідомлення (або автовхід — за вимогами)"},
+{id:"RV-04",p:"P1",s:"Major",t:"Повторний перехід за тим самим посиланням → «Уже підтверджено», без помилки й без повторної дії"},
+{id:"RV-05",p:"P2",s:"Major",t:"Прострочене посилання ([N год]) → зрозуміле повідомлення і кнопка «Надіслати новий лист»"},
+{id:"RV-06",p:"P2",s:"Critical",t:"Змінений / обрізаний / чужий токен у посиланні → помилка, нічого не підтверджено"},
+{id:"RV-07",p:"P2",s:"Major",t:"«Надіслати лист ще раз»: працює, має таймер / ліміт частоти; старе посилання стає недійсним (за вимогами)"},
+{id:"RV-08",p:"P2",s:"Major",t:"Непідтверджений акаунт: доступ обмежено за вимогами, є нагадування підтвердити email"},
+{id:"RV-09",p:"P3",s:"Minor",t:"Код замість посилання (якщо є): невірний, прострочений код → помилка; кількість спроб обмежена"},
+{id:"RV-10",p:"P3",s:"Major",t:"Зміна email у профілі вимагає підтвердження нової адреси; на стару приходить сповіщення"},
+]},
+
+/* ═════════ ВХІД ═════════ */
+{key:"login-ui",g:"login",title:"Вхід: вигляд і поведінка форми",items:[
+{id:"UI-01",p:"P2",s:"Minor",t:"Усі поля мають підпис (label) і зрозумілий placeholder («Введіть ваш email»); обов'язкові позначені *"},
+{id:"UI-02",p:"P1",s:"Critical",t:"Сторінка авторизації відкривається без помилок у консолі; поля Email і Пароль, кнопка «Увійти» та посилання видимі"},
+{id:"UI-03",p:"P3",s:"Minor",t:"Tab іде по порядку: Email → Пароль → «Запам'ятати мене» → кнопка «Увійти» → посилання; фокус видно"},
+{id:"UI-04",p:"P2",s:"Minor",t:"Enter у будь-якому полі відправляє форму"},
+{id:"UI-05",p:"P2",s:"Major",t:"Порожня форма + клік «Увійти» → помилки біля кожного обов'язкового поля, запит не йде"},
+{id:"UI-06",p:"P3",s:"Trivial",t:"Помилка зникає, щойно поле виправлено (або при наступній відправці — за вимогами)"},
+{id:"UI-07",p:"P3",s:"Minor",t:"Смартфон (360 px) і планшет (768 px): нічого не обрізано, немає горизонтальної прокрутки, кнопка ≥ 44 px"},
+{id:"UI-08",p:"P3",s:"Trivial",t:"При відкритті сторінки курсор стоїть у полі Email (autofocus); активне поле підсвічується"},
+{id:"UI-09",p:"P2",s:"Major",t:"Поля, заповнені браузером / менеджером паролів, розпізнаються формою: кнопка активна, вхід проходить без ручного введення"},
+]},
+
+{key:"login-email",g:"login",title:"Вхід: поле Email (логін)",items:[
+{id:"EM-01",p:"P1",s:"Critical",t:"Валідний email зареєстрованого користувача приймається",d:"user@example.com"},
+{id:"EM-02",p:"P1",s:"Major",t:"Порожнє поле → «Введіть email»"},
+{id:"EM-03",p:"P1",s:"Major",t:"Без @ → помилка формату",d:"userexample.com"},
+{id:"EM-04",p:"P2",s:"Major",t:"Без домену / без імені → помилка формату",d:"user@ · @example.com"},
+{id:"EM-05",p:"P2",s:"Minor",t:"Домен без крапки → помилка (або задокументувати поведінку)",d:"user@example"},
+{id:"EM-06",p:"P2",s:"Minor",t:"Подвійна @, дві крапки поспіль, крапка на початку → помилка",d:"a@@b.com · a..b@c.com · .a@b.com"},
+{id:"EM-07",p:"P2",s:"Major",t:"Пробіли на початку/в кінці обрізаються (trim), вхід успішний",d:"␣user@example.com␣"},
+{id:"EM-08",p:"P2",s:"Minor",t:"Пробіл усередині → помилка",d:"us er@example.com"},
+{id:"EM-09",p:"P2",s:"Major",t:"Регістр не важливий: вхід у той самий акаунт, що й у нижньому регістрі",d:"User@Example.COM"},
+{id:"EM-10",p:"P3",s:"Minor",t:"Допустимі символи приймаються: крапка, дефіс, _, +, піддомени",d:"first.last+qa@mail.co.uk"},
+{id:"EM-11",p:"P3",s:"Minor",t:"Кирилиця / CJK / емодзі → помилка або коректна обробка (за вимогами)",d:"тест@пошта.укр · 用户@例子.中国"},
+{id:"EM-12",p:"P3",s:"Minor",t:"Довжина: 254 символи приймається, 255+ відхиляється без падіння"},
+{id:"EM-13",p:"P3",s:"Minor",t:"Вставка (Ctrl+V) і автозаповнення працюють; type=\"email\", autocomplete=\"username\" / \"email\""},
+{id:"EM-14",p:"P2",s:"Major",t:"Вхід за логіном / телефоном (якщо підтримується) працює так само, як за email"},
+]},
+
+{key:"login-pass",g:"login",title:"Вхід: поле Пароль",items:[
+{id:"PW-01",p:"P1",s:"Critical",t:"Правильний пароль зареєстрованого користувача приймається",d:"[пароль тестового акаунта], напр. Qa12345!"},
+{id:"PW-02",p:"P1",s:"Major",t:"Порожнє поле → «Введіть пароль»"},
+{id:"PW-03",p:"P2",s:"Major",t:"Межі довжини: [мін]−1 → помилка / невдалий вхід; [мін] і [макс] → ок; [макс]+1 → помилка, без падіння"},
+{id:"PW-04",p:"P1",s:"Critical",t:"Символи маскуються (•••), type=\"password\""},
+{id:"PW-05",p:"P2",s:"Minor",t:"Кнопка «показати/сховати» (👁) працює і не змінює значення"},
+{id:"PW-06",p:"P1",s:"Critical",t:"Регістр має значення: інший регістр → невдалий вхід",d:"Qa12345! ≠ qa12345!"},
+{id:"PW-07",p:"P2",s:"Major",t:"Пробіли на початку/в кінці/всередині — поведінка за вимогами (не обрізати мовчки)"},
+{id:"PW-08",p:"P3",s:"Minor",t:"Кирилиця, спецсимволи, емодзі → поведінка за вимогами, без падіння",d:"Пароль1! · p@ss😀word"},
+{id:"PW-09",p:"P2",s:"Critical",t:"Пароль не потрапляє в URL, консоль, тексти помилок"},
+{id:"PW-10",p:"P3",s:"Trivial",t:"Попередження про Caps Lock (якщо передбачено)"},
+{id:"PW-11",p:"P3",s:"Minor",t:"Вставка (Ctrl+V) працює; менеджер паролів пропонує зберегти / заповнити; autocomplete=\"current-password\""},
+]},
+
+{key:"login-submit",g:"login",title:"Вхід: відправка форми",items:[
+{id:"SUB-01",p:"P1",s:"Critical",t:"Правильні email і пароль → успішна авторизація і перехід на [сторінку після входу]"},
+{id:"SUB-02",p:"P1",s:"Major",t:"Невірний пароль і неіснуючий email → однакове загальне повідомлення («Невірний email або пароль»), не розкривати, чи є акаунт"},
+{id:"SUB-03",p:"P1",s:"Major",t:"Правильний email + порожній пароль, і навпаки → помилка біля відповідного поля"},
+{id:"SUB-04",p:"P2",s:"Major",t:"Подвійний клік → один запит; кнопка неактивна, поки йде запит (індикатор завантаження)"},
+{id:"SUB-05",p:"P2",s:"Major",t:"Немає мережі / сервер 500 → зрозуміле повідомлення, кнопка знову активна"},
+{id:"SUB-06",p:"P2",s:"Minor",t:"Після невдалого входу email лишається у полі, пароль очищається"},
+{id:"SUB-07",p:"P2",s:"Critical",t:"DevTools → Network: запит POST по HTTPS, пароля немає в URL"},
+{id:"SUB-08",p:"P2",s:"Major",t:"Багато невдалих спроб → обмеження / капча / блокування (за вимогами)",d:"напр. 5 невдалих спроб → блокування на 15 хв"},
+{id:"SUB-09",p:"P2",s:"Major",t:"Під час блокування видно, коли можна спробувати знову; після [N хв] вхід із правильним паролем знову працює"},
+{id:"SUB-10",p:"P3",s:"Minor",t:"«Назад» у браузері після входу не повертає форму з даними"},
+{id:"SUB-11",p:"P2",s:"Major",t:"Заблокований / деактивований / непідтверджений акаунт → зрозуміле повідомлення, вхід неможливий"},
+{id:"SUB-12",p:"P3",s:"Minor",t:"Вхід з двох пристроїв / вкладок одночасно — поведінка за вимогами (обидві сесії діють або старша завершується)"},
+{id:"SUB-13",p:"P2",s:"Major",t:"Після входу користувача повертає на сторінку, з якої його відправили на вхід (?next= / returnUrl)"},
+{id:"SUB-14",p:"P2",s:"Major",t:"Успішний вхід скидає лічильник невдалих спроб"},
+]},
+
+{key:"login-links",g:"login",title:"Вхід: посилання «Немає акаунта?» і «Потрібна допомога?»",items:[
+{id:"NA-01",p:"P1",s:"Major",t:"«Немає акаунта?» веде на сторінку реєстрації"},
+{id:"NA-02",p:"P3",s:"Trivial",t:"Текст зрозумілий («Зареєструватися»), виглядає як посилання"},
+{id:"NA-03",p:"P3",s:"Minor",t:"Зі сторінки реєстрації є шлях назад до входу"},
+{id:"HLP-01",p:"P2",s:"Major",t:"«Потрібна допомога?» веде на підтримку / FAQ / контакти або відкриває чат"},
+{id:"HLP-02",p:"P3",s:"Trivial",t:"Зовнішня сторінка відкривається в новій вкладці (rel=\"noopener\")"},
+{id:"HLP-03",p:"P3",s:"Minor",t:"mailto / телефон / месенджер коректні (якщо використовуються)"},
+{id:"HLP-04",p:"P3",s:"Minor",t:"Перехід у тій самій вкладці не губить введені дані без попередження"},
+]},
+
+/* ═════════ ВІДНОВЛЕННЯ ═════════ */
+{key:"rec-request",g:"rec",title:"Відновлення: запит на скидання пароля",items:[
+{id:"FP-01",p:"P1",s:"Major",t:"Посилання «Забули пароль?» видиме, клікабельне і веде на сторінку відновлення"},
+{id:"FP-02",p:"P1",s:"Critical",t:"Існуючий email → лист зі скиданням пароля приходить"},
+{id:"FP-03",p:"P2",s:"Major",t:"Неіснуючий email → те саме нейтральне повідомлення (не розкривати)"},
+{id:"FP-06",p:"P3",s:"Trivial",t:"Email із форми входу підставляється на сторінці відновлення (якщо передбачено)"},
+{id:"FP-07",p:"P3",s:"Minor",t:"Зі сторінки відновлення можна повернутися до входу"},
+{id:"FP-08",p:"P2",s:"Major",t:"Порожній / невалідний email → помилка формату, запит не йде"},
+{id:"FP-09",p:"P2",s:"Minor",t:"Email в іншому регістрі / з пробілами знаходить той самий акаунт",d:"␣User@Example.COM␣"},
+{id:"FP-10",p:"P2",s:"Major",t:"Ліміт частоти запитів (напр. 1 лист на хвилину, [N] на годину) з таймером «надіслати ще раз»"},
+{id:"FP-11",p:"P2",s:"Major",t:"Відновлення для непідтвердженого / заблокованого / видаленого акаунта — поведінка за вимогами"},
+{id:"FP-12",p:"P2",s:"Critical",t:"Сам запит не змінює і не блокує пароль: до переходу за посиланням старий пароль працює"},
+]},
+
+{key:"rec-link",g:"rec",title:"Відновлення: лист і посилання",items:[
+{id:"FP-13",p:"P2",s:"Minor",t:"Лист: правильні відправник, тема, мова, ім'я; вказано термін дії; є «Якщо це були не ви — проігноруйте лист»"},
+{id:"FP-04",p:"P1",s:"Critical",t:"Посилання одноразове: повторний перехід після зміни пароля → «Посилання недійсне»"},
+{id:"FP-14",p:"P1",s:"Critical",t:"Прострочене посилання ([N хв / год]) → «Посилання недійсне» і пропозиція запросити нове"},
+{id:"FP-15",p:"P2",s:"Critical",t:"Новий запит робить попередні посилання недійсними"},
+{id:"FP-16",p:"P2",s:"Critical",t:"Змінений / підібраний токен → помилка; токен довгий і випадковий, не містить email чи ID у відкритому вигляді"},
+{id:"FP-17",p:"P2",s:"Major",t:"Токен не витікає: сторінка скидання не вантажить сторонні скрипти, є Referrer-Policy, токен прибирається з адресного рядка"},
+{id:"FP-18",p:"P3",s:"Minor",t:"Посилання, відкрите в іншому браузері чи на іншому пристрої, працює (або за вимогами)"},
+]},
+
+{key:"rec-new",g:"rec",title:"Відновлення: новий пароль",items:[
+{id:"NP-01",p:"P1",s:"Critical",t:"Новий пароль за правилами зберігається, показано підтвердження"},
+{id:"FP-05",p:"P2",s:"Major",t:"Після скидання вхід із новим паролем працює, зі старим — ні"},
+{id:"NP-02",p:"P1",s:"Major",t:"Ті самі правила довжини і складності, що й на реєстрації, з тими самими текстами помилок"},
+{id:"NP-03",p:"P2",s:"Major",t:"Підтвердження пароля не збігається → помилка"},
+{id:"NP-04",p:"P3",s:"Minor",t:"Новий пароль = поточному / одному з [N] попередніх → відхилено (за вимогами)"},
+{id:"NP-05",p:"P1",s:"Critical",t:"Після скидання всі інші активні сесії і токени «Запам'ятати мене» завершуються"},
+{id:"NP-06",p:"P2",s:"Minor",t:"Після скидання — автовхід або перехід на сторінку входу (за вимогами)"},
+{id:"NP-07",p:"P2",s:"Major",t:"На email приходить сповіщення «Пароль змінено» з інструкцією, що робити, якщо це не ви"},
+{id:"NP-08",p:"P2",s:"Major",t:"Скидання знімає тимчасове блокування за невдалі спроби (за вимогами)"},
+{id:"NP-09",p:"P2",s:"Critical",t:"Поля type=\"password\", autocomplete=\"new-password\"; пароль не потрапляє в URL і логи"},
+]},
+
+{key:"rec-change",g:"rec",title:"Зміна пароля в профілі",opt:true,items:[
+{id:"CP-01",p:"P1",s:"Critical",t:"Зміна пароля вимагає поточний пароль; невірний поточний → помилка, пароль не змінено"},
+{id:"CP-02",p:"P1",s:"Major",t:"Новий пароль за правилами зберігається; старий більше не працює"},
+{id:"CP-03",p:"P2",s:"Major",t:"Інші сесії завершуються (за вимогами), поточна лишається активною"},
+{id:"CP-04",p:"P2",s:"Major",t:"На email приходить сповіщення про зміну пароля"},
+]},
+
+/* ═════════ СЕСІЇ ═════════ */
+{key:"ses-remember",g:"ses",title:"«Запам'ятати мене»",items:[
+{id:"REM-01",p:"P1",s:"Major",t:"«Запам'ятати мене» увімкнено → після закриття й повторного відкриття браузера користувач залишається в акаунті"},
+{id:"REM-02",p:"P2",s:"Major",t:"«Запам'ятати мене» вимкнено → після закриття браузера сесія завершується"},
+{id:"REM-03",p:"P3",s:"Minor",t:"Чекбокс вмикається кліком по тексту, Space з клавіатури; стан за замовчуванням — за вимогами"},
+{id:"REM-04",p:"P2",s:"Major",t:"«Запам'ятати мене» має обмежений строк ([N днів]); після нього треба увійти знову"},
+{id:"REM-05",p:"P2",s:"Critical",t:"Токен «Запам'ятати мене» випадковий, HttpOnly і Secure; не містить пароля чи email у відкритому вигляді"},
+{id:"REM-06",p:"P2",s:"Major",t:"Після виходу або зміни пароля токен «Запам'ятати мене» більше не діє"},
+]},
+
+{key:"ses-session",g:"ses",title:"Сесії та вихід",items:[
+{id:"SES-01",p:"P2",s:"Major",t:"Тривала бездіяльність → сесія завершується через [N хв] і просить увійти знову"},
+{id:"SES-02",p:"P1",s:"Critical",t:"Після входу ідентифікатор сесії змінюється (захист від фіксації сесії)"},
+{id:"SES-03",p:"P3",s:"Minor",t:"Сесія продовжується при активності або має абсолютний ліміт — за вимогами"},
+{id:"SES-04",p:"P3",s:"Minor",t:"Перед завершенням сесії через бездіяльність є попередження (якщо передбачено); незбережені дані не губляться мовчки"},
+{id:"SES-05",p:"P2",s:"Major",t:"Список активних сесій / пристроїв у профілі (якщо є): пристрій, місце, час; «Вийти на всіх пристроях» завершує інші сесії"},
+{id:"SES-06",p:"P1",s:"Critical",t:"Старий cookie / токен після виходу не працює: сесію анульовано на сервері, а не лише видалено в браузері (повторити запит зі старим cookie)"},
+{id:"SES-07",p:"P3",s:"Minor",t:"Сторінки кабінету мають Cache-Control: no-store; після виходу дані не видно з кешу"},
+{id:"OUT-01",p:"P1",s:"Critical",t:"«Вийти» → сесію повністю завершено (кукі / токен видалено); «Назад» у браузері не показує кабінет"},
+{id:"OUT-02",p:"P1",s:"Critical",t:"Після виходу пряме посилання на кабінет → перенаправлення на сторінку входу"},
+{id:"OUT-03",p:"P2",s:"Major",t:"Вихід в одній вкладці → у другій вкладці наступна дія вимагає нового входу"},
+{id:"OUT-04",p:"P3",s:"Minor",t:"Уже залогінений користувач відкриває сторінку входу → перенаправлення в кабінет (або за вимогами)"},
+{id:"OUT-05",p:"P3",s:"Minor",t:"Кнопка «Вийти» доступна з усіх сторінок кабінету; після виходу — сторінка входу або головна"},
+]},
+
+/* ═════════ OAUTH І 2FA ═════════ */
+{key:"ext-oauth",g:"ext",title:"Вхід через Google / Apple / Facebook (OAuth)",opt:true,items:[
+{id:"SO-01",p:"P1",s:"Critical",t:"Кнопка провайдера веде на його сторінку; після згоди — вхід у кабінет"},
+{id:"SO-02",p:"P1",s:"Major",t:"Перший вхід через провайдера створює акаунт з ім'ям та email; повторний входить у той самий акаунт"},
+{id:"SO-03",p:"P1",s:"Critical",t:"Email провайдера збігається з наявним акаунтом → прив'язка лише після підтвердження (пароль / лист), без автоматичного захоплення акаунта"},
+{id:"SO-04",p:"P2",s:"Major",t:"Скасування на сторінці провайдера → повернення на вхід зі зрозумілим повідомленням"},
+{id:"SO-05",p:"P2",s:"Major",t:"Провайдер не повернув email (Apple «Сховати email», Facebook без email) → коректна обробка"},
+{id:"SO-06",p:"P2",s:"Critical",t:"Параметр state перевіряється (змінений state → відмова); redirect_uri лише з білого списку"},
+{id:"SO-07",p:"P3",s:"Minor",t:"Відв'язати провайдера можна, лише якщо лишається інший спосіб входу"},
+{id:"SO-08",p:"P3",s:"Minor",t:"Кнопки за брендгайдами провайдерів; працюють у мобільному браузері та WebView"},
+]},
+
+{key:"ext-2fa",g:"ext",title:"Двофакторна автентифікація (2FA)",opt:true,items:[
+{id:"TF-01",p:"P1",s:"Critical",t:"Увімкнення 2FA: QR-код / секрет і підтвердження кодом; без правильного коду 2FA не вмикається"},
+{id:"TF-02",p:"P1",s:"Critical",t:"Вхід із 2FA: після пароля запитується код; правильний код → вхід"},
+{id:"TF-03",p:"P1",s:"Critical",t:"Невірний / прострочений / уже використаний код → відмова; кількість спроб обмежена"},
+{id:"TF-04",p:"P2",s:"Critical",t:"Крок 2FA не обійти: прямий перехід у кабінет після пароля → повернення на введення коду"},
+{id:"TF-05",p:"P2",s:"Major",t:"Резервні коди: показуються один раз, кожен одноразовий, працюють замість коду"},
+{id:"TF-06",p:"P2",s:"Major",t:"Код у SMS / email: приходить за [N с], діє [N хв], повторна відправка з таймером"},
+{id:"TF-07",p:"P2",s:"Major",t:"«Довіряти цьому пристрою» не питає код [N днів] лише на цьому пристрої"},
+{id:"TF-08",p:"P2",s:"Major",t:"Вимкнення 2FA вимагає пароль і код; приходить сповіщення"},
+{id:"TF-09",p:"P2",s:"Major",t:"Відновлення пароля не вимикає 2FA"},
+{id:"TF-10",p:"P3",s:"Minor",t:"Поле коду: цифрова клавіатура, autocomplete=\"one-time-code\", вставка коду з SMS"},
+]},
+
+/* ═════════ БЕЗПЕКА ═════════ */
+{key:"sec-data",g:"sec",title:"Безпека: передача і зберігання даних",items:[
+{id:"SEC-05",p:"P1",s:"Critical",t:"Вхід, реєстрація і відновлення лише по HTTPS; http:// перенаправляє на https://; є заголовок HSTS"},
+{id:"SEC-06",p:"P1",s:"Critical",t:"Пароль не повертається у відповідях API, не пишеться в логи, аналітику, звіти про помилки, localStorage / sessionStorage"},
+{id:"SEC-07",p:"P1",s:"Critical",t:"Паролі в БД — лише хеш (bcrypt / argon2 / scrypt із сіллю), не відкритий текст, не MD5 / SHA1 (уточнити в розробників)"},
+{id:"SEC-08",p:"P2",s:"Critical",t:"Токени сесії, скидання і підтвердження не потрапляють в URL (крім одноразових посилань), логи і Referer стороннім сайтам"},
+{id:"SEC-03",p:"P2",s:"Major",t:"Помилки не показують технічних деталей (стек, SQL, ім'я користувача БД)"},
+]},
+
+{key:"sec-inject",g:"sec",title:"Безпека: атаки через поля і запити",items:[
+{id:"SEC-01",p:"P2",s:"Critical",t:"HTML/скрипт у полях не виконується",d:"<script>alert(1)<\/script>"},
+{id:"SEC-09",p:"P2",s:"Critical",t:"XSS у полях реєстрації: ім'я / логін показуються як текст у профілі, привітанні, листах і адмінці",d:"\"><img src=x onerror=alert(1)>"},
+{id:"SEC-02",p:"P2",s:"Critical",t:"SQL-ін'єкція → звичайна помилка, без помилок БД і без входу",d:"' OR '1'='1' --"},
+{id:"SEC-10",p:"P2",s:"Critical",t:"SQL / NoSQL-ін'єкції в полях реєстрації і відновлення, а також у JSON-тілі запиту → відхилено",d:"admin'-- · {\"$ne\":null}"},
+{id:"SEC-11",p:"P1",s:"Critical",t:"CSRF: вхід, реєстрація, зміна пароля / email і вихід захищені токеном або SameSite-cookie; запит із чужого сайту відхиляється"},
+{id:"SEC-12",p:"P2",s:"Critical",t:"Open redirect: параметр повернення після входу приймає лише внутрішні адреси",d:"?next=https://evil.com · ?next=//evil.com · ?next=javascript:alert(1)"},
+{id:"SEC-13",p:"P2",s:"Major",t:"Clickjacking: сторінку входу не можна вбудувати в iframe чужого сайту (X-Frame-Options / CSP frame-ancestors)"},
+{id:"SEC-14",p:"P2",s:"Critical",t:"Зайві поля в запиті реєстрації ігноруються",d:"role=admin · isVerified=true"},
+{id:"SEC-15",p:"P1",s:"Critical",t:"Уся валідація повторюється на сервері: запит в обхід інтерфейсу (Postman / DevTools) з невалідними даними відхиляється"},
+{id:"SEC-16",p:"P3",s:"Major",t:"Дуже довгі значення (10 000+ символів) → помилка, без падіння і зависання сервера",d:"пароль 100 000 символів"},
+]},
+
+{key:"sec-brute",g:"sec",title:"Безпека: перебір паролів і розкриття акаунтів",items:[
+{id:"SEC-17",p:"P1",s:"Critical",t:"Обмеження спроб входу працює і на рівні API, а не лише в інтерфейсі; лічильник і на акаунт, і на IP"},
+{id:"SEC-18",p:"P2",s:"Major",t:"CAPTCHA після [N] невдалих спроб / на реєстрації (якщо передбачено); без розв'язання сервер відхиляє запит"},
+{id:"SEC-19",p:"P1",s:"Major",t:"Вхід, реєстрація і відновлення не розкривають, чи існує email: однакові тексти, коди відповіді й час відповіді"},
+{id:"SEC-20",p:"P2",s:"Major",t:"Ліміт частоти на реєстрацію, відновлення і повторну відправку листів (захист від спаму листами) → 429 з повідомленням"},
+{id:"SEC-21",p:"P3",s:"Minor",t:"Сповіщення про вхід із нового пристрою / підозрілу активність (якщо передбачено)"},
+]},
+
+{key:"sec-cookie",g:"sec",title:"Безпека: cookies, токени і заголовки",items:[
+{id:"SEC-04",p:"P2",s:"Critical",t:"Cookie сесії має прапорці HttpOnly і Secure (DevTools → Application)"},
+{id:"SEC-22",p:"P2",s:"Major",t:"Cookie сесії має SameSite (Lax / Strict), вузькі Domain і Path, розумний строк дії"},
+{id:"SEC-23",p:"P2",s:"Major",t:"Заголовки безпеки: Content-Security-Policy, X-Content-Type-Options: nosniff, Referrer-Policy"},
+{id:"SEC-24",p:"P2",s:"Critical",t:"JWT (якщо є): підпис перевіряється, alg=none і змінений payload відхиляються, короткий строк дії"},
+]},
+
+/* ═════════ UX, ДОСТУПНІСТЬ, БРАУЗЕРИ ═════════ */
+{key:"qa-ux",g:"qa",title:"UX і тексти",items:[
+{id:"UX-01",p:"P2",s:"Minor",t:"Вхід, реєстрація і відновлення мають однаковий стиль, назви кнопок і формулювання"},
+{id:"UX-02",p:"P2",s:"Minor",t:"Тексти помилок людські й підказують, як виправити («Пароль має містити щонайменше 8 символів»)"},
+{id:"UX-03",p:"P3",s:"Trivial",t:"Індикатор завантаження на всіх кнопках відправки"},
+{id:"UX-04",p:"P3",s:"Minor",t:"Повідомлення про успіх (акаунт створено, лист надіслано, пароль змінено) зрозумілі й видимі достатньо довго"},
+{id:"UX-05",p:"P3",s:"Trivial",t:"Темна тема і системний масштаб шрифту не ламають форми (якщо підтримуються)"},
+]},
+
+{key:"qa-a11y",g:"qa",title:"Доступність",items:[
+{id:"A11Y-01",p:"P3",s:"Minor",t:"Скрінрідер читає підписи і помилки (aria-describedby / aria-live)"},
+{id:"A11Y-02",p:"P3",s:"Minor",t:"Контраст тексту, помилок і посилань достатній"},
+{id:"A11Y-03",p:"P2",s:"Minor",t:"Усе можна зробити лише клавіатурою: «показати пароль», чекбокси, посилання, CAPTCHA"},
+{id:"A11Y-04",p:"P3",s:"Minor",t:"Помилки позначені не лише кольором (є текст / іконка); на полі з помилкою aria-invalid=\"true\""},
+{id:"A11Y-05",p:"P3",s:"Minor",t:"Масштаб 200% і ширина 320 px — без втрати вмісту і функцій"},
+{id:"A11Y-06",p:"P3",s:"Minor",t:"Кнопки-іконки (👁, закрити) мають доступну назву; CAPTCHA має альтернативу (аудіо)"},
+]},
+
+{key:"qa-l10n",g:"qa",title:"Локалізація",items:[
+{id:"L10N-01",p:"P2",s:"Minor",t:"Усі тексти, помилки й листи перекладені; немає технічних ключів на кшталт auth.error.required"},
+{id:"L10N-02",p:"P3",s:"Minor",t:"Перемикання мови не скидає введені дані; листи приходять мовою користувача"},
+{id:"L10N-03",p:"P3",s:"Trivial",t:"Довгі переклади не обрізаються і не ламають кнопки"},
+{id:"L10N-04",p:"P3",s:"Minor",t:"Формати дати, часу блокування і телефону — локальні"},
+]},
+
+{key:"qa-cross",g:"qa",title:"Браузери і мобільні",items:[
+{id:"CB-01",p:"P3",s:"Major",t:"Верстка не «пливе»: Chrome, Firefox, Safari, Edge; Android, iOS і планшети"},
+{id:"CB-03",p:"P2",s:"Major",t:"Телефон: клавіатура не перекриває поля і кнопку; правильний тип клавіатури (email, цифри)"},
+{id:"CB-04",p:"P3",s:"Minor",t:"Вимкнені cookie / приватний режим → зрозуміле повідомлення, а не мовчазна невдача"},
+{id:"CB-05",p:"P3",s:"Minor",t:"Вимкнений JavaScript → повідомлення або базова робота форми (за вимогами)"},
+{id:"CB-06",p:"P3",s:"Minor",t:"Повільна мережа (DevTools → Slow 3G): видно завантаження, немає подвійних відправок, тайм-аут обробляється"},
+]},
+
+/* ═════════ API ═════════ */
+{key:"api",g:"api",title:"API: вхід, реєстрація, токени",items:[
+{id:"API-01",p:"P1",s:"Critical",t:"POST вхід: валідні дані → 200 і токен / cookie; невірні → 401 з однаковою відповіддю для неіснуючого email"},
+{id:"API-02",p:"P1",s:"Major",t:"Відсутні, порожні чи неправильного типу поля → 400 з описом помилки, а не 500",d:"{} · {\"email\":123} · {\"email\":null} · невалідний JSON"},
+{id:"API-03",p:"P2",s:"Major",t:"POST реєстрація: новий користувач → 201; зайнятий email → відповідь за вимогами (з урахуванням SEC-19)"},
+{id:"API-04",p:"P1",s:"Critical",t:"Захищені ендпоінти без токена, із простроченим чи зміненим токеном → 401; чужі дані з власним токеном недоступні (403 / 404)"},
+{id:"API-05",p:"P2",s:"Critical",t:"Відповіді не містять пароля, хешу, солі, внутрішніх полів (role, isAdmin)"},
+{id:"API-06",p:"P3",s:"Minor",t:"Неправильний метод (GET замість POST) → 405; неправильний Content-Type → 400 / 415"},
+{id:"API-07",p:"P2",s:"Major",t:"Перевищення ліміту запитів → 429 із заголовком Retry-After"},
+{id:"API-08",p:"P2",s:"Critical",t:"Refresh-токен (якщо є): видає новий access-токен, старий refresh стає недійсним, після виходу не працює"},
+{id:"API-09",p:"P3",s:"Major",t:"CORS дозволяє лише довірені домени; не «*» разом із credentials"},
+{id:"API-10",p:"P3",s:"Minor",t:"Час відповіді входу і реєстрації ≤ [N с] при звичайному навантаженні"},
+]},
+
+];
+/* перевірки, об'єднані з іншими (старий id → новий): прогрес переноситься автоматично */
+const MERGED={"CB-02":"PW-11"};
+
+/* ── ДОВІДНИКИ ── */
+const KEY='authorization-checklist-v1';          // той самий ключ — старий прогрес не губиться
+const LABEL={pass:'✔',fail:'✖',na:'N/A'};
+const PRIOS=['P1','P2','P3'], SEVS=['Critical','Major','Minor','Trivial'];
+const ST_ORDER={fail:0,'':1,pass:2,na:3};
+const ITEM={}, SEC_OF={}, GROUP={};
+GROUPS.forEach(g=>GROUP[g.id]=g);
+DATA.forEach((s,i)=>{ s.n=i+1; s.items.forEach(it=>{ if(ITEM[it.id]) console.warn('Дубль id',it.id); ITEM[it.id]=it; SEC_OF[it.id]=s; }); });
+const ALLITEMS=DATA.flatMap(s=>s.items);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ── ЗБЕРЕЖЕННЯ ── */
+let store={st:{},notes:{},open:{},meta:{},prio:{},sev:{},ui:{}};
+function load(){
+  try{ const s=JSON.parse(localStorage.getItem(KEY))||{}; for(const k in store) if(s[k]&&typeof s[k]==='object') store[k]=s[k]; }catch(e){}
+  // перенести прогрес об'єднаних перевірок
+  for(const [from,to] of Object.entries(MERGED)){
+    if(store.st[from]&&!store.st[to]) store.st[to]=store.st[from];
+    if(store.notes[from]) store.notes[to]=store.notes[to]?store.notes[to]+' | '+from+': '+store.notes[from]:store.notes[from];
+    ['prio','sev'].forEach(k=>{ if(store[k][from]&&!store[k][to]) store[k][to]=store[k][from]; });
+  }
+  // прибрати сміття: невідомі id, невірні значення
+  ['st','notes','prio','sev'].forEach(k=>{ for(const id in store[k]) if(!ITEM[id]) delete store[k][id]; });
+  for(const id in store.st) if(!LABEL[store.st[id]]) delete store.st[id];
+  for(const id in store.prio) if(!PRIOS.includes(store.prio[id])) delete store.prio[id];
+  for(const id in store.sev) if(!SEVS.includes(store.sev[id])) delete store.sev[id];
+  const keys=new Set(DATA.map(s=>s.key)); for(const k in store.open) if(!keys.has(k)) delete store.open[k];
+  if(store.ui.tab!=='all'&&!GROUP[store.ui.tab]) store.ui.tab='all';
+  if(!['order','prio','sev','status'].includes(store.ui.sort)) store.ui.sort='order';
+}
+let saveT=null;
+function save(now){ clearTimeout(saveT); const w=()=>{ try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){} }; if(now) w(); else saveT=setTimeout(w,250); }
+window.addEventListener('pagehide',()=>save(true));
+load();
+const ui=store.ui;
+
+/* ── СТАН ФІЛЬТРІВ ── */
+let fStatus='all', fP1=false, fCrit=false, q='';
+const prioOf=it=>store.prio[it.id]||it.p;
+const sevOf=it=>store.sev[it.id]||it.s;
+const tagOf=it=>prioOf(it)+' · '+sevOf(it);
+const inTab=it=>ui.tab==='all'||SEC_OF[it.id].g===ui.tab;
+const scopeItems=()=>ui.tab==='all'?ALLITEMS:ALLITEMS.filter(inTab);
+function counts(list){ let p=0,f=0,na=0; list.forEach(it=>{const v=store.st[it.id]; if(v==='pass')p++; else if(v==='fail')f++; else if(v==='na')na++;}); return {p,f,na,n:list.length,todo:list.length-p-f-na}; }
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function visible(it){
+  const st=store.st[it.id]||'';
+  if(fStatus==='todo'&&st) return false;
+  if((fStatus==='fail'||fStatus==='pass')&&st!==fStatus) return false;
+  if(fP1&&prioOf(it)!=='P1') return false;
+  if(fCrit&&sevOf(it)!=='Critical') return false;
+  if(q&&!(it.id+' '+it.t+' '+(it.d||'')+' '+SEC_OF[it.id].title).toLowerCase().includes(q)) return false;
+  return true;
+}
+const filtering=()=>fStatus!=='all'||fP1||fCrit||!!q;
+function sortItems(list){
+  const s=ui.sort; if(s==='order') return list;
+  const key=s==='prio'?it=>PRIOS.indexOf(prioOf(it)):s==='sev'?it=>SEVS.indexOf(sevOf(it)):it=>ST_ORDER[store.st[it.id]||''];
+  return list.map((it,i)=>[it,i]).sort((a,b)=>key(a[0])-key(b[0])||a[1]-b[1]).map(x=>x[0]);
+}
+
+/* ── РЕНДЕР ── */
+const root=$('sections');
+function headHTML(sec){
+  const c=counts(sec.items), closed=store.open[sec.key]===false&&!q;
+  return '<div class="shead" role="button" tabindex="0" aria-expanded="'+!closed+'" title="'+(closed?'Розгорнути':'Згорнути')+' розділ">'+
+    '<span class="caret">▾</span><h3>'+sec.n+'. '+esc(sec.title)+'</h3>'+(sec.opt?'<span class="opt">якщо є</span>':'')+
+    (c.f?'<span class="sfail" title="Впало в розділі">✖ '+c.f+'</span>':'')+
+    '<span class="schip">'+(c.n-c.todo)+'/'+c.n+'</span>'+
+    '<div class="smini"><span style="width:'+pct(c.p,c.n)+'%"></span></div></div>';
+}
+function rowHTML(it){
+  const st=store.st[it.id]||'', note=store.notes[it.id]||'', p=prioOf(it), s=sevOf(it), ep=!!store.prio[it.id], es=!!store.sev[it.id];
+  const sh=shotsOf(it.id);
+  return '<div class="row'+(st?' '+st:'')+(note?' noteon':'')+(activeId===it.id?' active':'')+'" data-id="'+it.id+'">'+
+    '<span class="rid">'+it.id+'</span>'+
+    '<div class="tags">'+
+      '<button class="prio '+p+(ep?' edited':'')+'" data-act="prio" title="Пріоритет'+(ep?' (змінено, за замовчуванням '+it.p+')':'')+'. Клік — змінити">'+p+'</button>'+
+      '<button class="sev '+s+(es?' edited':'')+'" data-act="sev" title="Серйозність'+(es?' (змінено, за замовчуванням '+it.s+')':'')+'. Клік — змінити">'+s+'</button>'+
+    '</div>'+
+    '<div class="rbody"><div class="rtext">'+esc(it.t)+'</div>'+(it.d?'<div class="rdata">Дані: '+esc(it.d)+'</div>':'')+
+      '<input class="note" placeholder="нотатка / номер дефекту…" aria-label="Нотатка '+it.id+'" value="'+esc(note)+'">'+
+      (sh.length?'<div class="shots">'+sh.map((x,i)=>'<div class="shot"><img src="'+urlOf(x)+'" alt="'+it.id+' скрін '+(i+1)+'" title="'+esc(x.name||'')+'" data-shot="'+esc(x.id)+'" data-cap="'+it.id+' · скрін '+(i+1)+' з '+sh.length+'"><button data-del="'+esc(x.id)+'" title="Видалити скрін">✕</button></div>').join('')+'</div>':'')+
+    '</div>'+
+    '<div class="acts">'+
+      '<button class="mark p'+(st==='pass'?' on':'')+'" data-act="pass" title="Пройдено" aria-pressed="'+(st==='pass')+'">✔</button>'+
+      '<button class="mark f'+(st==='fail'?' on':'')+'" data-act="fail" title="Впало" aria-pressed="'+(st==='fail')+'">✖</button>'+
+      '<button class="mark x'+(st==='na'?' on':'')+'" data-act="na" title="Не стосується" aria-pressed="'+(st==='na')+'">N/A</button>'+
+      '<button class="mark n'+(note?' on':'')+'" data-act="note" title="Нотатка">✎</button>'+
+      '<button class="mark s'+(sh.length?' on':'')+'" data-act="shot" title="Додати скрін">📷</button>'+
+    '</div></div>';
+}
+function render(){
+  let html='';
+  DATA.forEach(sec=>{
+    if(ui.tab!=='all'&&sec.g!==ui.tab) return;
+    const items=sec.items.filter(visible);
+    if(filtering()&&!items.length) return;
+    const closed=store.open[sec.key]===false&&!q;
+    const todo=sec.items.filter(it=>!store.st[it.id]).length;
+    html+='<div class="section'+(closed?' closed':'')+'" data-sec="'+sec.key+'">'+headHTML(sec)+
+      '<div class="rows">'+sortItems(items).map(rowHTML).join('')+
+      (sec.opt&&todo?'<div class="sfoot"><button data-secna="'+sec.key+'">Не стосується продукту — позначити неперевірені N/A ('+todo+')</button></div>':'')+
+      '</div></div>';
+  });
+  root.innerHTML=html||'<div class="empty card">Нічого не знайдено — змініть фільтр або пошук</div>';
+  updateSummary();
+}
+function refreshRow(id){
+  const it=ITEM[id], row=root.querySelector('.row[data-id="'+id+'"]');
+  if(!row||!visible(it)||ui.sort!=='order'){ render(); return; }
+  const tmp=document.createElement('div'); tmp.innerHTML=rowHTML(it); row.replaceWith(tmp.firstChild);
+  const sec=SEC_OF[id], el=root.querySelector('.section[data-sec="'+sec.key+'"]');
+  if(el){ const h=el.querySelector('.shead'); tmp.innerHTML=headHTML(sec); h.replaceWith(tmp.firstChild);
+    const f=el.querySelector('.sfoot'), todo=sec.items.filter(x=>!store.st[x.id]).length;
+    if(f){ if(todo) f.firstChild.textContent='Не стосується продукту — позначити неперевірені N/A ('+todo+')'; else f.remove(); } }
+  updateSummary();
+}
+function renderTabs(){
+  const tabs=[{id:'all',name:'Усі',ic:'clip'}].concat(GROUPS);
+  $('tabs').innerHTML=tabs.map(g=>{ const c=counts(g.id==='all'?ALLITEMS:ALLITEMS.filter(it=>SEC_OF[it.id].g===g.id)), on=ui.tab===g.id;
+    return '<button class="tab'+(on?' on':'')+'" role="tab" aria-selected="'+on+'" data-tab="'+g.id+'"><svg class="ic"><use href="#i-'+g.ic+'"/></svg>'+g.name+' <span class="cnt">'+(c.n-c.todo)+'/'+c.n+'</span></button>'; }).join('');
+}
+function updateSummary(){
+  const c=counts(scopeItems()), done=c.n-c.todo;
+  $('cPass').textContent=c.p; $('cFail').textContent=c.f; $('cNa').textContent=c.na; $('cAll').textContent=c.n;
+  $('pgP').style.width=pct(c.p,c.n)+'%'; $('pgF').style.width=pct(c.f,c.n)+'%'; $('pgN').style.width=pct(c.na,c.n)+'%';
+  $('progTtl').textContent='Прогрес'+(ui.tab==='all'?' тестування':': '+GROUP[ui.tab].name);
+  $('pctTxt').innerHTML='<b>'+pct(done,c.n)+'%</b> перевірено';
+  $('pctSub').innerHTML=c.p+' <span class="g">✔</span> / '+c.f+' <span class="r">✖</span> / '+c.na+' N/A';
+  $('fAll').textContent=c.n; $('fTodo').textContent=c.todo; $('fFail').textContent=c.f; $('fPass').textContent=c.p;
+  renderTabs();
+}
+function renderCoverage(){
+  $('covList').innerHTML=GROUPS.map(g=>'<li><i><svg class="ic"><use href="#i-check"/></svg></i>'+g.name+' <b>'+ALLITEMS.filter(it=>SEC_OF[it.id].g===g.id).length+'</b></li>').join('');
+}
+
+/* ── ДІЇ ── */
+function mark(id,val){ if(store.st[id]===val) delete store.st[id]; else store.st[id]=val; save(); refreshRow(id); }
+function cycle(kind,id){
+  const it=ITEM[id], list=kind==='prio'?PRIOS:SEVS, def=kind==='prio'?it.p:it.s;
+  const cur=store[kind][id]||def, next=list[(list.indexOf(cur)+1)%list.length];
+  if(next===def) delete store[kind][id]; else store[kind][id]=next;
+  save(); refreshRow(id);
+}
+function toggleSec(key){
+  const el=root.querySelector('.section[data-sec="'+key+'"]'); if(!el) return;
+  const closed=!el.classList.contains('closed'); el.classList.toggle('closed',closed);
+  store.open[key]=!closed; if(!closed) delete store.open[key]; save();
+  const h=el.querySelector('.shead'); h.setAttribute('aria-expanded',!closed); h.title=(closed?'Розгорнути':'Згорнути')+' розділ';
+}
+function expandAll(open){ DATA.forEach(s=>{ if(ui.tab==='all'||s.g===ui.tab){ if(open) delete store.open[s.key]; else store.open[s.key]=false; } }); save(); render(); }
+function secNA(key){
+  const sec=DATA.find(s=>s.key===key); let n=0;
+  sec.items.forEach(it=>{ if(!store.st[it.id]){ store.st[it.id]='na'; n++; } });
+  save(); render(); toast('N/A: '+n+' перевірок у розділі');
+}
+function setTab(id){ ui.tab=id; save(); render(); const b=$('tabs').querySelector('.tab.on'); if(b) b.scrollIntoView({block:'nearest',inline:'center'}); }
+function setActive(id){
+  activeId=id;
+  root.querySelectorAll('.row.active').forEach(r=>r.classList.remove('active'));
+  const r=root.querySelector('.row[data-id="'+id+'"]'); if(r) r.classList.add('active');
+}
+let resetArm=null;
+function resetAll(){
+  const l=$('resetLbl');
+  if(!resetArm){ l.textContent='Точно? Ще раз'; resetArm=setTimeout(()=>{ resetArm=null; l.textContent='Скинути'; },4000); return; }
+  clearTimeout(resetArm); resetArm=null; l.textContent='Скинути';
+  store.st={};store.notes={};store.open={}; save(true); clearShots(); render(); toast('Скинуто');
+}
+
+/* делегування подій: один обробник на всі рядки */
+root.addEventListener('click',e=>{
+  const t=e.target;
+  const del=t.closest('[data-del]'); if(del){ removeShot(del.dataset.del); return; }
+  const img=t.closest('img[data-shot]'); if(img){ openShot(img.dataset.shot,img.dataset.cap); return; }
+  const na=t.closest('[data-secna]'); if(na){ secNA(na.dataset.secna); return; }
+  const head=t.closest('.shead'); if(head){ toggleSec(head.parentNode.dataset.sec); return; }
+  const row=t.closest('.row'); if(!row) return;
+  const id=row.dataset.id, btn=t.closest('[data-act]');
+  if(!btn){ setActive(id); return; }
+  const a=btn.dataset.act;
+  if(a==='prio'||a==='sev') cycle(a,id);
+  else if(a==='note'){ row.classList.toggle('noteon'); if(row.classList.contains('noteon')) row.querySelector('.note').focus(); }
+  else if(a==='shot') pickShots(id);
+  else mark(id,a);
+});
+root.addEventListener('keydown',e=>{
+  const h=e.target.closest('.shead'); if(h&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); const k=h.parentNode.dataset.sec; toggleSec(k); }
+});
+root.addEventListener('input',e=>{
+  if(!e.target.classList.contains('note')) return;
+  const id=e.target.closest('.row').dataset.id, v=e.target.value;
+  if(v) store.notes[id]=v; else delete store.notes[id];
+  const b=e.target.closest('.row').querySelector('.mark.n'); b.classList.toggle('on',!!v);
+  save();
+});
+root.addEventListener('dragover',e=>{ const r=e.target.closest('.row'); if(r){ e.preventDefault(); r.classList.add('drop'); } });
+root.addEventListener('dragleave',e=>{ const r=e.target.closest('.row'); if(r&&!r.contains(e.relatedTarget)) r.classList.remove('drop'); });
+root.addEventListener('drop',e=>{ const r=e.target.closest('.row'); if(!r) return; e.preventDefault(); r.classList.remove('drop'); addShots(r.dataset.id,[...e.dataTransfer.files]); });
+
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(b) setTab(b.dataset.tab); });
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{ fStatus=b.dataset.f; document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b)); render(); }));
+document.querySelectorAll('[data-chip]').forEach(b=>b.addEventListener('click',()=>{
+  const on=!b.classList.contains('on'); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
+  if(b.dataset.chip==='P1') fP1=on; else fCrit=on; render();
+}));
+const sortSel=$('sortSel'); sortSel.value=ui.sort; sortSel.addEventListener('change',()=>{ ui.sort=sortSel.value; save(); render(); });
+let qT=null; $('q').addEventListener('input',e=>{ clearTimeout(qT); qT=setTimeout(()=>{ q=e.target.value.trim().toLowerCase(); render(); },150); });
+$('btnSum').addEventListener('click',copySummary);
+$('btnRep').addEventListener('click',exportReport);
+$('btnOpen').addEventListener('click',()=>expandAll(true));
+$('btnClose').addEventListener('click',()=>expandAll(false));
+$('resetBtn').addEventListener('click',resetAll);
+
+/* ── СКРІНИ: зберігаються в IndexedDB (localStorage замалий для картинок) ── */
+let db=null, shots=[], activeId=null; // shots: [{id, item, blob, name}]
+const urls=new Map();
+function openDB(){ return new Promise(res=>{ try{
+  const rq=indexedDB.open('authorization-checklist',1);
+  rq.onupgradeneeded=()=>rq.result.createObjectStore('shots',{keyPath:'id',autoIncrement:true});
+  rq.onsuccess=()=>res(rq.result); rq.onerror=()=>res(null);
+}catch(e){ res(null); } }); }
+function tx(mode){ return db.transaction('shots',mode).objectStore('shots'); }
+async function loadShots(){
+  db=await openDB(); if(!db) return;
+  await new Promise(res=>{ try{ const rq=tx('readonly').getAll(); rq.onsuccess=()=>{ shots=rq.result||[]; res(); }; rq.onerror=()=>res(); }catch(e){ res(); } });
+  shots.forEach(s=>{ if(MERGED[s.item]){ s.item=MERGED[s.item]; try{ tx('readwrite').put(s); }catch(e){} } });
+}
+function shotsOf(item){ return shots.filter(s=>s.item===item); }
+const shotById=id=>shots.find(s=>String(s.id)===String(id));
+function urlOf(s){ if(!urls.has(s.id)) urls.set(s.id,URL.createObjectURL(s.blob)); return urls.get(s.id); }
+async function addShots(item,files){
+  const imgs=files.filter(f=>f&&f.type&&f.type.startsWith('image/'));
+  if(!imgs.length){ toast('Це не картинка'); return; }
+  for(const f of imgs){
+    const rec={item,blob:f,name:f.name||'screenshot.png',added:Date.now()};
+    if(db){ rec.id=await new Promise(res=>{ try{ const rq=tx('readwrite').add(rec); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>res('m'+Date.now()+Math.random()); }catch(e){ res('m'+Date.now()+Math.random()); } }); }
+    else rec.id='m'+Date.now()+Math.random(); // без IndexedDB — лише до перезавантаження
+    shots.push(rec);
+  }
+  refreshRow(item); toast('Скрін додано до '+item+(imgs.length>1?' ('+imgs.length+')':''));
+}
+function removeShot(id){
+  const s=shotById(id); if(!s) return;
+  shots=shots.filter(x=>x!==s);
+  if(urls.has(s.id)){ URL.revokeObjectURL(urls.get(s.id)); urls.delete(s.id); }
+  if(db&&typeof s.id==='number') try{ tx('readwrite').delete(s.id); }catch(e){}
+  refreshRow(s.item);
+}
+function clearShots(){ shots=[]; urls.forEach(u=>URL.revokeObjectURL(u)); urls.clear(); if(db) try{ tx('readwrite').clear(); }catch(e){} }
+function openShot(id,cap){ const s=shotById(id); if(!s) return; $('lbImg').src=urlOf(s); $('lbCap').textContent=cap; $('lightbox').classList.add('on'); }
+$('lightbox').addEventListener('click',()=>$('lightbox').classList.remove('on'));
+let pickFor=null;
+function pickShots(item){ pickFor=item; setActive(item); const inp=$('shotInput'); inp.value=''; inp.click(); }
+$('shotInput').addEventListener('change',e=>{ if(pickFor) addShots(pickFor,[...e.target.files]); });
+/* Ctrl+V: вставити скрін у вибраний (клікнутий) рядок */
+document.addEventListener('paste',e=>{
+  const files=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile());
+  if(!files.length) return;
+  e.preventDefault();
+  if(!activeId){ toast('Спочатку клікніть рядок перевірки'); return; }
+  addShots(activeId,files);
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('lightbox').classList.remove('on'); });
+
+/* ── ПІДСУМОК І ЗВІТ ── */
+const sevLine=()=>SEVS.map(v=>v+' '+ALLITEMS.filter(it=>store.st[it.id]==='fail'&&sevOf(it)===v).length).join(' · ');
+const totalLine=c=>'Пройдено '+c.p+' · Впало '+c.f+' · N/A '+c.na+' · Лишилось '+c.todo+' · Усього '+c.n+' ('+pct(c.n-c.todo,c.n)+'% перевірено)';
+const groupLines=()=>GROUPS.map(g=>{ const c=counts(ALLITEMS.filter(it=>SEC_OF[it.id].g===g.id)); return g.name+': '+(c.n-c.todo)+'/'+c.n+(c.f?' (впало '+c.f+')':''); });
+function metaPairs(){ const m=store.meta; return [['Продукт',m.product],['Збірка',m.build],['Середовище',m.env],['Тестувальник',m.tester],['Версія чек-листа',m.ver],['Дата',new Date().toLocaleString('uk-UA')]].filter(x=>x[1]); }
+
+function copySummary(){
+  const c=counts(ALLITEMS);
+  let out='ЧЕК-ЛИСТ: Реєстрація та авторизація\n'+metaPairs().map(x=>x[0]+': '+x[1]).join('\n')+'\n';
+  if(c.f) out+='Дефекти за серйозністю: '+sevLine()+'\n';
+  out+=totalLine(c)+'\n'+groupLines().map(l=>'  '+l).join('\n')+'\n';
+  const shotTag=id=>{ const n=shotsOf(id).length; return n?' | 📷 '+n:''; };
+  const fails=ALLITEMS.filter(it=>store.st[it.id]==='fail').map(it=>'  ✖ '+it.id+' ['+tagOf(it)+'] — '+it.t+(store.notes[it.id]?' | '+store.notes[it.id]:'')+shotTag(it.id));
+  if(fails.length) out+='\nДЕФЕКТИ ('+fails.length+'):\n'+fails.join('\n')+'\n';
+  const notes=ALLITEMS.filter(it=>store.notes[it.id]&&store.st[it.id]!=='fail').map(it=>'  • '+it.id+(store.st[it.id]?' ('+LABEL[store.st[it.id]]+')':'')+': '+store.notes[it.id]);
+  if(notes.length) out+='\nНОТАТКИ:\n'+notes.join('\n')+'\n';
+  if(shots.length) out+='\nСкрінів: '+shots.length+' (повний звіт зі скрінами — кнопка «Звіт»)\n';
+  const done=()=>toast('Підсумок скопійовано');
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(out).then(done).catch(()=>fallbackCopy(out,done));
+  else fallbackCopy(out,done);
+}
+function fallbackCopy(text,cb){ const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); ok?cb():toast('Не вдалося скопіювати'); }
+
+const toDataURL=blob=>new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>res(''); r.readAsDataURL(blob); });
+async function exportReport(){
+  const c=counts(ALLITEMS), date=new Date();
+  const STATUS={pass:['✔ Пройдено','#2fa96a'],fail:['✖ Впало','#e0554f'],na:['N/A','#8a90a6'],'':['— не перевірено','#6b6f80']};
+  let body='';
+  for(const it of ALLITEMS){
+    if(!(store.st[it.id]==='fail'||store.notes[it.id]||shotsOf(it.id).length)) continue;
+    const st=STATUS[store.st[it.id]||''];
+    let imgs=''; for(const s of shotsOf(it.id)) imgs+='<img src="'+await toDataURL(s.blob)+'" alt="'+esc(it.id)+'">';
+    body+='<section><h3><span class="id">'+esc(it.id)+'</span> <span class="p">'+prioOf(it)+'</span> <span class="s s-'+sevOf(it)+'">'+sevOf(it)+'</span> '+esc(it.t)+'</h3>'+
+      '<p class="sec">'+esc(SEC_OF[it.id].title)+'</p><p class="st" style="color:'+st[1]+'">'+st[0]+'</p>'+
+      (it.d?'<p class="d">Дані: '+esc(it.d)+'</p>':'')+
+      (store.notes[it.id]?'<p class="n">'+esc(store.notes[it.id])+'</p>':'')+
+      (imgs?'<div class="imgs">'+imgs+'</div>':'')+'</section>';
+  }
+  const meta=metaPairs().map(x=>'<b>'+x[0]+':</b> '+esc(x[1])).join(' · ');
+  const html='<!DOCTYPE html><html lang="uk"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<title>Звіт — Реєстрація та авторизація</title><style>body{font:15px/1.5 system-ui,sans-serif;color:#20232e;max-width:900px;margin:24px auto;padding:0 16px}'+
+    'h1{margin:0 0 6px}.meta{color:#6b6f80}.sum{margin:14px 0 22px;padding:12px 14px;background:#f4f6fb;border-radius:10px;font-weight:700}.sum ul{margin:6px 0 0;padding-left:20px;font-weight:600}'+
+    'section{border:1px solid #e4e8f0;border-radius:12px;padding:14px 16px;margin-bottom:14px;break-inside:avoid;background:rgba(255,255,255,.6)}h3{margin:0;font-size:16px}'+
+    '.id{color:#2b56a8}.p,.s{font-size:11px;background:#eef0f5;border-radius:6px;padding:1px 6px}.s{background:#fff;border:1.5px solid}.s-Critical{color:#a3123a}.s-Major{color:#d0562a}.s-Minor{color:#a8780c}.s-Trivial{color:#6f7a99}.st{margin:6px 0 0;font-weight:800}.sec{margin:2px 0 0;color:#6b6f80;font-size:13px}'+
+    '.d{margin:4px 0 0;font-family:ui-monospace,monospace;color:#6b6f80;font-size:13px}.n{margin:6px 0 0;padding:6px 10px;background:#fff8e6;border-radius:8px}'+
+    '.imgs{display:flex;flex-direction:column;gap:10px;margin-top:10px}.imgs img{max-width:100%;border:1px solid #e4e8f0;border-radius:8px}'+
+    '.wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:9}.wm span{font:800 40vw/1 system-ui,sans-serif;color:#808080;opacity:.35;transform:rotate(-30deg);mix-blend-mode:multiply}'+
+    '@media print{.wm{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="wm" aria-hidden="true"><span>NK</span></div>'+
+    '<h1>Звіт: Реєстрація та авторизація</h1><div class="meta">'+meta+'</div>'+
+    '<div class="sum">'+(c.f?'Дефекти за серйозністю: '+sevLine()+'<br>':'')+totalLine(c)+'<ul>'+groupLines().map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></div>'+
+    (body||'<p>Дефектів, нотаток і скрінів немає.</p>')+'</body></html>';
+  const name='authorization-report-'+date.toISOString().slice(0,10)+'.html';
+  let dl=null; try{ if(typeof claude!=='undefined'&&claude.use) dl=await claude.use('downloads'); }catch(e){}
+  if(dl){ try{ await dl.save({filename:name,data:html}); toast('Звіт збережено'); }catch(e){ if(!e||e.code!=='declined') toast('Не вдалося зберегти звіт'); } return; }
+  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'text/html'})); a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); toast('Звіт збережено'); }
+  catch(e){ toast('Збереження недоступне в цьому вікні'); }
+}
+
+/* ── ДАНІ ПРОГОНУ ── */
+function syncStatus(){ const sel=$('stSel'); $('stBadge').className='badge st'+(sel.value==='test'?'':' s-'+sel.value); }
+document.querySelectorAll('[data-meta]').forEach(el=>{
+  const v=store.meta[el.dataset.meta];
+  if(el.tagName==='SELECT'){ if(v&&[...el.options].some(o=>o.value===v)) el.value=v; }
+  else el.value=v||'';
+  el.addEventListener('input',()=>{ store.meta[el.dataset.meta]=el.value; save(); if(el.id==='stSel') syncStatus(); });
+});
+syncStatus();
+
+let toastT=null;
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),1600); }
+
+renderCoverage();
+render();
+loadShots().then(render);
+</script>
+</body>
+</html>

@@ -110,6 +110,7 @@ a.chip-project:hover,a.chip-job:hover{border-color:currentColor}
 @media(max-width:1000px){.job-list{grid-template-columns:1fr}}
 .checklists-section{padding-top:30px}
 .checklist-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.checklist-card+.checklist-card{margin-top:16px}
 .checklist-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:20px}
 .checklist-head h3{margin:0;font-size:22px;letter-spacing:-.02em}
 .checklist-head p{margin:0;color:var(--muted);font-size:13px;flex-basis:100%}

@@ -36,7 +36,11 @@ function SkillLinks({ projects: ids, background, caseLink }) {
 
 const checklists = [
   { id: 'login-form', title: 'Login form testing', fields: 'Email · Password · Confirm password · Forgot password / No account / Need help links · Remember me · Logout',
-    meta: '77 checks · 10 sections · priority & severity · test data', pages: 4 }
+    meta: '77 checks · 10 sections · priority & severity · test data', pages: 4 },
+  { id: 'registration-login', title: 'Registration & login testing', fields: 'Registration · Login · Password recovery · Sessions · OAuth & 2FA · Security · UX & browsers · API',
+    meta: '237 checks · 30 sections · interactive · Ukrainian', href: 'checklists/registration-login.html' },
+  { id: 'google-form', title: 'Google Forms testing', fields: 'Settings & access · Question types · Validation · Sections & logic · Quiz · Responses & sheet · UX & accessibility · Security & data',
+    meta: '217 checks · 35 sections · interactive · Ukrainian', href: 'checklists/google-form.html' }
 ];
 
 const getView = () => (window.location.hash === '#recruiter' ? 'recruiter' : 'home');
@@ -229,14 +233,15 @@ function Home() {
       </Collapsible>
 
       <Collapsible id="checklists" className="checklists-section" eyebrow="03 / CHECKLISTS" title="My Checklists"
-        intro="Printable A4 checklists I use for manual testing. Click a page to open it full size.">
+        intro="Checklists I use for manual testing: printable A4 pages and interactive checklists that run in the browser.">
         {checklists.map(c => <article className="checklist-card" key={c.id}>
           <div className="checklist-head">
             <h3>{c.title}</h3>
             <p>{c.fields}</p>
             <span>{c.meta}</span>
           </div>
-          <div className="a4-grid">
+          {c.href && <a className="btn btn-ghost" href={`${import.meta.env.BASE_URL}${c.href}`} target="_blank" rel="noopener noreferrer">OPEN INTERACTIVE CHECKLIST <span>↗</span></a>}
+          {c.pages > 0 && <div className="a4-grid">
             {Array.from({ length: c.pages }, (_, i) => {
               const src = `${import.meta.env.BASE_URL}checklists/${c.id}/page-${i + 1}.webp`;
               return <a className="a4-page" key={i} href={src} target="_blank" rel="noopener noreferrer" aria-label={`${c.title}, A4 page ${i + 1} of ${c.pages}`}>
@@ -244,7 +249,7 @@ function Home() {
                 <span>A4 · {i + 1}/{c.pages}</span>
               </a>;
             })}
-          </div>
+          </div>}
         </article>)}
       </Collapsible>
 
