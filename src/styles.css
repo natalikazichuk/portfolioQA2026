@@ -120,6 +120,12 @@ a.chip-project:hover,a.chip-job:hover{border-color:currentColor}
 .a4-page{position:relative;display:block;aspect-ratio:210/297;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.30);transition:.2s transform,.2s box-shadow}
 .a4-page:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(0,0,0,.48)}
 .a4-page img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.a4-locked{display:grid;place-items:center}
+.a4-locked:hover{transform:none;box-shadow:0 8px 22px rgba(0,0,0,.30)}
+.a4-sk{position:absolute;inset:8% 10%;filter:blur(3px);opacity:.6}
+.a4-sk i{display:block;height:6%;margin-bottom:5%;border-radius:4px;background:#c9d2d0}
+.a4-sk i:nth-child(3n){width:70%}.a4-sk i:nth-child(4n){width:85%}
+.a4-locked b{position:relative;font-size:12px;letter-spacing:.06em;color:#0e1615;background:rgba(255,255,255,.85);border-radius:999px;padding:6px 12px}
 .a4-page span{position:absolute;right:8px;bottom:8px;font-size:9px;font-weight:800;letter-spacing:.1em;color:var(--cyan);background:rgba(22,32,31,.94);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
 @media(max-width:800px){.a4-grid{grid-template-columns:repeat(2,1fr);gap:12px}.checklist-card{padding:16px}}
 .evidence-section{padding-top:5px}
