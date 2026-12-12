@@ -119,7 +119,7 @@ a.chip-project:hover,a.chip-job:hover{border-color:currentColor}
 .a4-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .a4-page{position:relative;display:block;aspect-ratio:210/297;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.30);transition:.2s transform,.2s box-shadow}
 .a4-page:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(0,0,0,.48)}
-.a4-page img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.a4-page img{-webkit-user-drag:none;user-select:none;display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 .a4-locked{display:grid;place-items:center}
 .a4-locked:hover{transform:none;box-shadow:0 8px 22px rgba(0,0,0,.30)}
 .a4-sk{position:absolute;inset:8% 10%;filter:blur(3px);opacity:.6}

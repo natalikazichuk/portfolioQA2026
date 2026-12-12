@@ -242,6 +242,12 @@ h1,h2,h3{font-family:'Manrope',sans-serif;font-weight:800;margin:0}
 .wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;user-select:none;z-index:40;overflow:hidden}
 .wm span{font:800 clamp(150px,40vw,420px)/1 'Manrope',sans-serif;color:#808080;opacity:.35;transform:rotate(-30deg);letter-spacing:-.04em;mix-blend-mode:multiply}
 @media print{.wm{display:grid!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sfoot,.empty{display:none!important}}
+
+/* Захист від копіювання: текст не виділяється (крім полів введення), друк вимкнено */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none;user-drag:none}
+@media print{body>*{display:none!important}body:after{content:"Друк цього чек-листа вимкнено · QA NK";display:block;padding:40px;text-align:center;font:700 16px sans-serif;color:#555}}
 </style>
 </head>
 <body>
@@ -974,6 +980,20 @@ function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); c
 renderCoverage();
 render();
 loadShots().then(render);
+</script>
+<script>
+/* Захист від копіювання: копіювання, виділення, контекстне меню, перетягування, друк і збереження.
+   Поля введення (нотатки, пошук, метадані) працюють як звичайно. */
+(()=>{
+  const editable=t=>t&&t.closest&&t.closest('input,textarea,select,[contenteditable]');
+  ['copy','cut'].forEach(ev=>document.addEventListener(ev,e=>{ if(!editable(e.target)) e.preventDefault(); },true));
+  ['contextmenu','selectstart','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{ if(!editable(e.target)) e.preventDefault(); },true));
+  document.addEventListener('keydown',e=>{
+    if(!(e.ctrlKey||e.metaKey)) return;
+    const k=(e.key||'').toLowerCase();
+    if(['s','p','u'].includes(k)||(['c','x','a'].includes(k)&&!editable(e.target))){ e.preventDefault(); e.stopPropagation(); }
+  },true);
+})();
 </script>
 </body>
 </html>

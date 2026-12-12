@@ -241,7 +241,7 @@ function Home() {
             <span>{c.meta}</span>
           </div>
           {c.href && <a className="btn btn-ghost" href={`${import.meta.env.BASE_URL}${c.href}`} target="_blank" rel="noopener noreferrer">OPEN INTERACTIVE CHECKLIST <span>↗</span></a>}
-          {c.pages > 0 && <div className="a4-grid">
+          {c.pages > 0 && <div className="a4-grid" onContextMenu={e => e.preventDefault()} onDragStart={e => e.preventDefault()}>
             {Array.from({ length: c.pages }, (_, i) => {
               if (i >= (c.openPages ?? c.pages)) return <div className="a4-page a4-locked" key={i} aria-label={`${c.title}, A4 page ${i + 1} of ${c.pages}: full version only`}>
                 <div className="a4-sk" aria-hidden="true">{Array.from({ length: 9 }, (_, k) => <i key={k} />)}</div>
