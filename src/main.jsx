@@ -36,7 +36,7 @@ function SkillLinks({ projects: ids, background, caseLink }) {
 
 const checklists = [
   { id: 'login-form', title: 'Login form testing', fields: 'Email · Password · Confirm password · Forgot password / No account / Need help links · Remember me · Logout',
-    meta: '77 checks · 10 sections · priority & severity · test data', pages: 4 },
+    meta: '77 checks · 10 sections · interactive · Ukrainian · printable A4', href: 'checklists/login-form.html', pages: 4 },
   { id: 'registration-login', title: 'Registration & login testing', fields: 'Registration · Login · Password recovery · Sessions · OAuth & 2FA · Security · UX & browsers · API',
     meta: '237 checks · 30 sections · interactive · Ukrainian', href: 'checklists/registration-login.html' },
   { id: 'google-form', title: 'Google Forms testing', fields: 'Settings & access · Question types · Validation · Sections & logic · Quiz · Responses & sheet · UX & accessibility · Security & data',
