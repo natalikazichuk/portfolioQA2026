@@ -13,10 +13,10 @@ QA NK is a portfolio that demonstrates QA skills through an interactive product 
 - SchoolKingdoms — educational platform ([case study](docs/schoolkingdoms/README.md): bug report SK-BUG-143, [test automation](docs/schoolkingdoms/AUTOMATION.md): Playwright e2e + CI)
 
 ## Checklists
-Interactive checklists (Ukrainian), open in the browser, progress saved locally. The site shows a preview: half of the checks in every section, the rest is in the full version:
-- [Login form](public/checklists/login-form.html) — 77 checks, 10 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/login-form.html))
-- [Registration & login](public/checklists/registration-login.html) — 237 checks, 30 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/registration-login.html))
-- [Google Forms](public/checklists/google-form.html) — 217 checks, 35 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/google-form.html))
+Interactive checklists (Ukrainian) that run in the browser and save progress locally. Each one is a preview version: it shows half of the checks in every section.
+- [Login form](public/checklists/login-form.html) — 40 of 77 checks shown, 10 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/login-form.html))
+- [Registration & login](public/checklists/registration-login.html) — 124 of 237 checks shown, 30 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/registration-login.html))
+- [Google Forms](public/checklists/google-form.html) — 115 of 217 checks shown, 35 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/google-form.html))
 
 ## Roadmap
 - [ ] Portfolio shell
