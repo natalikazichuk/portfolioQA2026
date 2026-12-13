@@ -240,7 +240,7 @@ h1,h2,h3{font-family:'Manrope',sans-serif;font-weight:800;margin:0}
 .empty{padding:28px;text-align:center;color:var(--soft);font-weight:700;margin-bottom:14px}
 .cov li b{color:var(--soft);font-weight:700}
 .wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;user-select:none;z-index:40;overflow:hidden}
-.wm img{width:min(105vw,1500px);max-width:none;height:auto;opacity:.4;transform:rotate(-24deg);mix-blend-mode:multiply;-webkit-user-drag:none}
+.wm img{width:min(96vw,1500px);max-width:none;height:auto;opacity:.4;transform:rotate(-24deg);mix-blend-mode:multiply;-webkit-user-drag:none}
 @media print{.wm{display:grid!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sfoot,.empty{display:none!important}}
 
 /* Захист від копіювання: текст не виділяється (крім полів введення), друк вимкнено */
@@ -958,7 +958,7 @@ async function exportReport(){
     '.id{color:#2b56a8}.p,.s{font-size:11px;background:#eef0f5;border-radius:6px;padding:1px 6px}.s{background:#fff;border:1.5px solid}.s-Critical{color:#a3123a}.s-Major{color:#d0562a}.s-Minor{color:#a8780c}.s-Trivial{color:#6f7a99}.st{margin:6px 0 0;font-weight:800}.sec{margin:2px 0 0;color:#6b6f80;font-size:13px}'+
     '.d{margin:4px 0 0;font-family:ui-monospace,monospace;color:#6b6f80;font-size:13px}.n{margin:6px 0 0;padding:6px 10px;background:#fff8e6;border-radius:8px}'+
     '.imgs{display:flex;flex-direction:column;gap:10px;margin-top:10px}.imgs img{max-width:100%;border:1px solid #e4e8f0;border-radius:8px}'+
-    '.wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:9}.wm img{width:min(105vw,1500px);max-width:none;height:auto;opacity:.4;transform:rotate(-24deg);mix-blend-mode:multiply}'+
+    '.wm{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:9}.wm img{width:min(96vw,1500px);max-width:none;height:auto;opacity:.4;transform:rotate(-24deg);mix-blend-mode:multiply}'+
     '@media print{.wm{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="wm" aria-hidden="true"><img src="'+wmSrc+'" alt=""></div>'+
     '<h1>Звіт: Google Форма</h1><div class="meta">'+meta+'</div>'+
     '<div class="sum">'+(c.f?'Дефекти за серйозністю: '+sevLine()+'<br>':'')+totalLine(c)+'<ul>'+groupLines().map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></div>'+
