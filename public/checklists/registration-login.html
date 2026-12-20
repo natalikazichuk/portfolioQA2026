@@ -248,6 +248,18 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
 img{-webkit-user-drag:none;user-drag:none}
 @media print{body>*{display:none!important}body:after{content:"Друк цього чек-листа вимкнено · QA NK";display:block;padding:40px;text-align:center;font:700 16px sans-serif;color:#555}}
+
+/* ── Режим перегляду (портфоліо): без взаємодії, друга половина розмита ── */
+.tabs,.meta,.summary,.prog,.frow,.tbar,.acts,.note,.shots,.sfoot,.caret,.smini,.schip,.sfail,.mark{display:none!important}
+.wrap,.wrap *{pointer-events:none!important;cursor:default!important}
+.badge select{background-image:none!important;padding-right:0!important}
+.section.closed .rows{display:block!important}
+.vlock{position:relative;margin-bottom:14px}
+.vlock-in{filter:blur(6px);opacity:.6;user-select:none}
+.vlock-note{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:60px}
+.vlock-note span{position:sticky;top:40%;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(40,60,110,.15);
+  padding:14px 20px;font:800 15px 'Manrope',sans-serif;color:var(--ink);text-align:center;max-width:90%}
+.vlock-note small{display:block;font-weight:700;font-size:12.5px;color:var(--soft);margin-top:4px}
 </style>
 </head>
 <body>
@@ -354,9 +366,7 @@ img{-webkit-user-drag:none;user-drag:none}
   <div id="sections"></div>
 
   <div class="foot">
-    ✔ — пройдено · ✖ — впало · N/A — не стосується продукту · ✎ — нотатка / номер дефекту.<br>
-    📷 — додати скрін: вибрати файл, перетягнути на рядок або клікнути рядок і натиснути Ctrl+V. «Звіт» — HTML-звіт з дефектами і скрінами.<br>
-    Вкладки вгорі показують один модуль; лічильники й прогрес рахуються для вибраної вкладки. Розділи з позначкою «якщо є» можна одним кліком позначити N/A.<br>
+    Демо-версія чек-листа: лише перегляд. Друга половина доступна в повній версії.<br>
     <div class="legend">
       <b>Пріоритет</b> (як терміново перевірити / виправити):
       <span><b class="prio P1">P1</b> перевіряти першим</span><span><b class="prio P2">P2</b> важливо</span><span><b class="prio P3">P3</b> крайній випадок</span>
@@ -366,9 +376,6 @@ img{-webkit-user-drag:none;user-drag:none}
       <span><b class="sev Critical">Critical</b> вхід неможливий / безпека</span><span><b class="sev Major">Major</b> основна функція працює неправильно</span>
       <span><b class="sev Minor">Minor</b> є обхідний шлях</span><span><b class="sev Trivial">Trivial</b> косметика</span>
     </div>
-    Клік по значку пріоритету чи серйозності змінює його під ваш продукт (змінені обведені синім). Клік по заголовку розділу (або Enter) згортає / розгортає його.<br>
-    Прогрес зберігається на цьому пристрої (localStorage, скріни — IndexedDB).<br>
-    Як адаптувати шаблон: змініть масив <code>DATA</code> у кінці файлу (мінімальна довжина пароля, тексти помилок, адреси сторінок). Значення в [дужках] — з вимог вашого продукту.
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -657,6 +664,10 @@ window.addEventListener('pagehide',()=>save(true));
 load();
 const ui=store.ui;
 
+/* Режим перегляду: стан з пристрою не застосовується і нічого не зберігається */
+store.st={};store.notes={};store.prio={};store.sev={};store.open={};ui.tab='all';ui.sort='order';
+save=function(){};
+
 /* ── СТАН ФІЛЬТРІВ ── */
 let fStatus='all', fP1=false, fCrit=false, q='';
 const prioOf=it=>store.prio[it.id]||it.p;
@@ -718,6 +729,27 @@ const lockWord=n=>n%10===1&&n%100!==11?'перевірка':(n%10>=2&&n%10<=4&&(
 const lockHTML=n=>'<div class="locked" aria-label="Ще '+n+' '+lockWord(n)+' у повній версії">'+
   '<div class="lk-bars" aria-hidden="true">'+'<i></i>'.repeat(Math.min(n,3))+'</div>'+
   '<div class="lk-note"><b>🔒 Ще '+n+' '+lockWord(n)+'</b> — у повній версії чек-листа</div></div>';
+
+/* Режим перегляду: друга половина чек-листа розмита, текст у ній підмінено */
+const VL_ABC='абвгдежзиклмнопрстуфхцчшщюяієї';
+function viewLock(){
+  root.querySelectorAll('button,input').forEach(el=>{el.disabled=true;el.tabIndex=-1;});
+  root.querySelectorAll('.shead').forEach(h=>{h.removeAttribute('tabindex');h.removeAttribute('role');h.removeAttribute('title');});
+  const secs=[...root.querySelectorAll('.section')]; if(secs.length<2) return;
+  const size=s=>{ const d=DATA.find(x=>x.key===s.dataset.sec); return d?d.items.length+(d.hidden||0):1; };
+  const total=secs.reduce((a,s)=>a+size(s),0); let acc=0, cut=secs.length;
+  for(let i=0;i<secs.length;i++){ if(acc>=total/2){ cut=i; break; } acc+=size(secs[i]); }
+  cut=Math.max(1,Math.min(cut,secs.length-1));
+  const rest=secs.slice(cut), hiddenN=rest.reduce((a,s)=>a+size(s),0);
+  const w=document.createElement('div'); w.className='vlock'; w.setAttribute('aria-hidden','true');
+  const inner=document.createElement('div'); inner.className='vlock-in'; w.appendChild(inner);
+  rest[0].before(w); rest.forEach(s=>inner.appendChild(s));
+  const tw=document.createTreeWalker(inner,NodeFilter.SHOW_TEXT);
+  for(let n;(n=tw.nextNode());) n.nodeValue=n.nodeValue.replace(/[^\s·.,:;()\-–—«»"'\/]/g,()=>VL_ABC[Math.random()*VL_ABC.length|0]);
+  const note=document.createElement('div'); note.className='vlock-note';
+  note.innerHTML='<span>🔒 Ще '+(rest.length)+' '+(rest.length===1?'розділ':rest.length<5?'розділи':'розділів')+' · '+hiddenN+' '+lockWord(hiddenN)+'<small>Друга половина — у повній версії чек-листа</small></span>';
+  w.appendChild(note);
+}
 function render(){
   let html='';
   DATA.forEach(sec=>{
@@ -733,6 +765,7 @@ function render(){
       '</div></div>';
   });
   root.innerHTML=html||'<div class="empty card">Нічого не знайдено — змініть фільтр або пошук</div>';
+  viewLock();
   updateSummary();
 }
 function refreshRow(id){
@@ -973,9 +1006,10 @@ syncStatus();
 let toastT=null;
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),1600); }
 
+addShots=async function(){}; pickShots=function(){};
+document.querySelectorAll('.wrap input,.wrap select,.wrap button').forEach(el=>{el.disabled=true;el.tabIndex=-1;});
 renderCoverage();
 render();
-loadShots().then(render);
 </script>
 <script>
 /* Захист від копіювання: копіювання, виділення, контекстне меню, перетягування, друк і збереження.
