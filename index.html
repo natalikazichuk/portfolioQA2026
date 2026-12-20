@@ -11,6 +11,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Лічильник відвідувань (GoatCounter, без cookies): головна і режим рекрутера (#recruiter) рахуються окремо -->
+  <script>
+    window.goatcounter = { path: function (p) { return location.pathname + (location.hash === '#recruiter' ? '#recruiter' : ''); } };
+    (function () {
+      var last = location.hash === '#recruiter';
+      window.addEventListener('hashchange', function () {
+        var now = location.hash === '#recruiter';
+        if (now === last) return;               // переходи до розділів (#about тощо) не рахуємо
+        last = now;
+        if (window.goatcounter && window.goatcounter.count) window.goatcounter.count();
+      });
+    })();
+  </script>
+  <script data-goatcounter="https://natalikazichuk-qa.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
   <div id="root"></div>
