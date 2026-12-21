@@ -131,7 +131,7 @@ function Collapsible({ id, eyebrow, title, intro, className = '', children }) {
   return (
     <section id={id} className={'section collapsible ' + (open ? 'is-open ' : '') + className}>
       <button type="button" className="section-heading section-toggle" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(o => !o)}>
-        <div><div className="eyebrow">{eyebrow}</div><h2>{title} <span className="toggle-icon" aria-hidden="true">⌄</span></h2></div>
+        <div><div className="eyebrow">{eyebrow}</div><h2>{title} <span className="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle className="ti-lens" cx="10.5" cy="10.5" r="6"/><path className="ti-handle" d="M15 15l5 5"/><path className="ti-check" d="M6 12.5l4 4 8-9"/></svg></span></h2></div>
         <p>{intro}</p>
       </button>
       <div id={bodyId} className="collapsible-body" hidden={!open}>{children}</div>
