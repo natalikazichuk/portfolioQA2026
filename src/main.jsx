@@ -35,6 +35,8 @@ function SkillLinks({ projects: ids, background, caseLink }) {
 }
 
 const checklists = [
+  { id: 'site-testing', title: 'Website testing template', fields: 'Functional: navigation · forms · login · search · cart · payment · booking · admin. Non-functional: layout · browsers · accessibility · speed · security · SEO. Site type switches the sections on and off',
+    meta: '148 checks · 26 sections · interactive preview: half of the checks · Ukrainian', href: 'checklists/site-testing.html' },
   { id: 'login-form', title: 'Login form testing', fields: 'Email · Password · Confirm password · Forgot password / No account / Need help links · Remember me · Logout',
     meta: '77 checks · 10 sections · interactive preview: half of the checks · Ukrainian', href: 'checklists/login-form.html' },
   { id: 'registration-login', title: 'Registration & login testing', fields: 'Registration · Login · Password recovery · Sessions · OAuth & 2FA · Security · UX & browsers · API',
