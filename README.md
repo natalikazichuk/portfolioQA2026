@@ -14,6 +14,7 @@ QA NK is a portfolio that demonstrates QA skills through an interactive product 
 
 ## Checklists
 Interactive checklists (Ukrainian) that run in the browser and save progress locally. Each one is a preview version: it shows half of the checks in every section.
+- [Website testing template](public/checklists/site-testing.html) — 82 of 148 checks shown, 26 sections, functional and non-functional ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/site-testing.html))
 - [Login form](public/checklists/login-form.html) — 40 of 77 checks shown, 10 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/login-form.html))
 - [Registration & login](public/checklists/registration-login.html) — 124 of 237 checks shown, 30 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/registration-login.html))
 - [Google Forms](public/checklists/google-form.html) — 115 of 217 checks shown, 35 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/google-form.html))
