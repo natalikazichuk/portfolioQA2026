@@ -197,7 +197,7 @@ function Home() {
 
       <section className="metrics" aria-label="Portfolio metrics">
         <Metric value={projects.filter(p => p.tested !== false).length} label="PRODUCTS TESTED" />
-        <Metric value="100+" label="TEST CASES" />
+        <Metric value="70" label="TEST CASES" />
         <Metric value="20+" label="ISSUES FOUND" />
         <Metric value={checklists.length} label="INTERACTIVE CHECKLISTS" />
       </section>
@@ -344,8 +344,8 @@ const contacts = [
   ['GitHub', 'github.com/natalikazichuk', 'https://github.com/natalikazichuk'],
   ['LinkedIn', 'linkedin.com/in/natali-kazichuk-960153249', 'https://www.linkedin.com/in/natali-kazichuk-960153249']
 ];
-// У резюме немає API Testing: є лише одна перевірка в Postman (Navkolo), це ще не навичка.
-const resumeHardSkills = [...skills.hard.map(s => s.name).filter(n => n !== 'API Testing' && n !== 'AI / LLM Evaluation'), 'AI-assisted QA'];
+// У резюме замість AI / LLM Evaluation (ще без кейсу) стоїть AI-assisted QA.
+const resumeHardSkills = [...skills.hard.map(s => s.name).filter(n => n !== 'AI / LLM Evaluation'), 'AI-assisted QA'];
 const resumeProjects = [
   ['veteran-job-portal', 'Job platform · 3 roles', 'Test plan, 24 user stories, 69 scenarios, 40 test cases, RTM 24/24. Found a High bug: guest applications not visible to the recruiter; fix verified.'],
   ['navkolo', 'Business SaaS · accounting & trade', 'Exploratory testing without a spec; registration request checked in Postman and DevTools. 9 defects, 2 High: e.g. registration accepted a mismatched password confirmation.'],
