@@ -164,14 +164,14 @@ function Home() {
         <div className="hero-copy">
           <div className="eyebrow"><span /> QA ENGINEER PORTFOLIO</div>
           <h1>Find bugs.<br /><em>Build quality.</em></h1>
-          <p className="hero-lead">Manual QA · API Testing · Test Design</p>
+          <p className="hero-lead">Manual QA · Test Design · AI-assisted QA</p>
           <p className="hero-text">{profile.summary}</p>
           <div className="actions">
             <a className="btn btn-primary" href="#projects">EXPLORE PROJECTS <span>↗</span></a>
             <a className="btn btn-ghost" href="#recruiter">RECRUITER MODE · 60 SEC</a>
           </div>
           <div className="hero-proof">
-            <span>✓ User stories</span><span>✓ Test cases</span><span>✓ Bug reports</span><span>✓ API checks</span>
+            <span>✓ User stories</span><span>✓ Test cases</span><span>✓ Bug reports</span><span>✓ Checklists</span>
           </div>
         </div>
 
@@ -180,7 +180,7 @@ function Home() {
           <div className="panel-head"><span>QA STATUS</span><b>LIVE</b></div>
           <div className="terminal">
             <div><span className="dot green" /> SYSTEM CHECK <small>PASS</small></div>
-            <div><span className="dot cyan" /> API VALIDATION <small>PASS</small></div>
+            <div><span className="dot cyan" /> TEST CASES <small>PASS</small></div>
             <div><span className="dot gold" /> BUG HUNT <small>ACTIVE</small></div>
             <div><span className="dot purple" /> AI EVALUATION <small>READY</small></div>
           </div>
@@ -192,7 +192,7 @@ function Home() {
         <Metric value={projects.filter(p => p.tested !== false).length} label="PRODUCTS TESTED" />
         <Metric value="100+" label="TEST CASES" />
         <Metric value="20+" label="ISSUES FOUND" />
-        <Metric value="50+" label="API CHECKS" />
+        <Metric value={checklists.length} label="INTERACTIVE CHECKLISTS" />
       </section>
 
       <Collapsible id="projects" eyebrow="01 / EXPERIENCE" title="QA Projects"
@@ -287,8 +287,18 @@ function Home() {
         </div>
       </section>
 
+      <section id="together" className="section about-section">
+        <div><div className="eyebrow">05 / WORKING WITH AI</div><h2>Me + AI: what we can do together.</h2></div>
+        <div>
+          <p>{profile.together.lead}</p>
+          <div className="about-points">
+            {profile.together.points.map((t,i)=><div key={t}><span>0{i+1}</span><p>{t}</p></div>)}
+          </div>
+        </div>
+      </section>
+
       <section id="about" className="section about-section">
-        <div><div className="eyebrow">05 / ABOUT</div><h2>Quality is not an accident.</h2></div>
+        <div><div className="eyebrow">06 / ABOUT</div><h2>Quality is not an accident.</h2></div>
         <div>
           <p>{profile.summary}</p>
           <div className="about-points">
@@ -314,7 +324,7 @@ const contacts = [
 ];
 const resumeProjects = [
   ['veteran-job-portal', 'Job platform · 3 roles', 'Test plan, 24 user stories, 69 scenarios, 40 test cases, RTM 24/24. Found a High bug: guest applications not visible to the recruiter; fix verified.'],
-  ['navkolo', 'Business SaaS · accounting & trade', 'Exploratory and API testing (Postman, DevTools) without a spec. 9 defects, 2 High: e.g. registration accepted a mismatched password confirmation.'],
+  ['navkolo', 'Business SaaS · accounting & trade', 'Exploratory testing without a spec; registration request checked in Postman and DevTools. 9 defects, 2 High: e.g. registration accepted a mismatched password confirmation.'],
   ['guru99', 'Banking web app', '30 test cases for the New Customer form (17 pass / 13 fail), Jira bug reports, retest on v2.0. Found a raw DB error exposing the DB user.'],
   ['schoolkingdoms', 'Gamified learning platform', 'QA + product owner. Test automation in CI on every PR: Playwright smoke of every page, 7 e2e flows with a stubbed backend, unit tests, mutation checks; bug report SK-BUG-143 fixed.']
 ];
@@ -326,7 +336,7 @@ function Resume({ view }) {
     <header className="rs-head">
       <div>
         <h1>Natali Kazichuk</h1>
-        <p className="rs-role">{profile.role} · API Testing · Test Design</p>
+        <p className="rs-role">{profile.role} · Test Design · Bug Reporting</p>
       </div>
       <ul className="rs-contacts">
         {contacts.map(([label, text, href]) => <li key={label}><span>{label}</span> <a href={href} target="_blank" rel="noopener noreferrer" tabIndex={onScreen ? undefined : -1}>{text}</a></li>)}
@@ -385,7 +395,7 @@ function App() {
     <Header view={view}/>
     <main id="content">{view==='recruiter'?<Recruiter/>:<Home/>}</main>
     <Resume view={view}/>
-    <footer><span>QA NK</span><span>Manual QA · API · Test Design</span><span>Quality is not an accident.</span></footer>
+    <footer><span>QA NK</span><span>Manual QA · Test Design · AI-assisted QA</span><span>Quality is not an accident.</span></footer>
   </div>;
 }
 
