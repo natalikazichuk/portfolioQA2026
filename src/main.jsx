@@ -11,8 +11,8 @@ const projectLinks = {
   navkolo: 'https://github.com/natalikazichuk/portfolioQA2026/blob/main/docs/navkolo/README.md',
   guru99: 'https://github.com/natalikazichuk/portfolioQA2026/blob/main/docs/guru99/README.md',
   // snake-eye: репозиторій приватний, тому картка без посилання (статус IN PROGRESS)
-  // демо-версія (1 клас, без реєстрації); повний код — natalikazichuk/schoolkingdoms
-  schoolkingdoms: 'https://natalikazichuk.github.io/schoolkingdoms-demo/',
+  // повний сайт; демо-версія (1 клас, без реєстрації) — https://natalikazichuk.github.io/schoolkingdoms-demo/
+  schoolkingdoms: 'https://natalikazichuk.github.io/schoolkingdoms/',
   rozklad: 'https://natalikazichuk.github.io/rozklad/',
   // застосунок (PWA); APK для Android — у README репозиторію natalikazichuk/chasyk
   chasyk: 'https://natalikazichuk.github.io/chasyk/',
