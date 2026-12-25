@@ -5,5 +5,6 @@
   {"id":"snake-eye","title":"Snake Eye","icon":"🐍","status":"IN PROGRESS","type":"Data / Web Project","featured":false,"image":"projects/snake-eye.webp","imagePosition":"left top"},
   {"id":"schoolkingdoms","title":"SchoolKingdoms","icon":"🏫","status":"LIVE DEMO","type":"Educational Platform","featured":false,"image":"projects/schoolkingdoms.webp"},
   {"id":"rozklad","title":"Rozklad","icon":"📅","status":"LIVE","type":"Family Schedule Planner · Web App","featured":false,"image":"projects/rozklad.webp"},
-  {"id":"chasyk","title":"CHASIK","icon":"⏰","status":"LIVE","type":"Kids Time Tracker · PWA + Android App","featured":false,"image":"projects/chasyk.webp"}
+  {"id":"chasyk","title":"CHASIK","icon":"⏰","status":"LIVE","type":"Kids Time Tracker · PWA + Android App","featured":false,"image":"projects/chasyk.webp"},
+  {"id":"music-clips","title":"Animated Music Videos","icon":"🎬","status":"LIVE","type":"Music Video Service · Landing Page (UA / EN)","featured":false,"image":"projects/music-clips.webp"}
 ]

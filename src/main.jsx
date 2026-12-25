@@ -15,7 +15,9 @@ const projectLinks = {
   schoolkingdoms: 'https://natalikazichuk.github.io/schoolkingdoms-demo/',
   rozklad: 'https://natalikazichuk.github.io/rozklad/',
   // застосунок (PWA); APK для Android — у README репозиторію natalikazichuk/chasyk
-  chasyk: 'https://natalikazichuk.github.io/chasyk/'
+  chasyk: 'https://natalikazichuk.github.io/chasyk/',
+  // сайт послуги анімованих кліпів; відкриваємо англійську версію, бо портфоліо англійською
+  'music-clips': 'https://natalikazichuk.github.io/music-clips-portfolio/?lang=en'
 };
 
 const projectTitle = Object.fromEntries(projects.map(p => [p.id, p.title]));
@@ -180,7 +182,7 @@ function Home() {
       </section>
 
       <Collapsible id="projects" eyebrow="01 / EXPERIENCE" title="QA Projects"
-        intro="Hands-on testing across web applications, a business SaaS, a banking app, data projects, an educational platform and a kids’ time-tracker app (PWA + Android).">
+        intro="Hands-on testing across web applications, a business SaaS, a banking app, data projects, an educational platform, a kids’ time-tracker app (PWA + Android) and a bilingual landing page for a music video service.">
         <div className="project-grid">{projects.map((p,i)=><ProjectCard p={p} index={i} key={p.id}/>)}</div>
       </Collapsible>
 
