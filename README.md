@@ -3,7 +3,7 @@
 Interactive QA Portfolio by Natali.
 
 ## Concept
-QA NK is a portfolio that demonstrates QA skills through an interactive product experience: Bug Hunt, QA Quest, case studies, API testing, AI/LLM evaluation, and QA documentation.
+QA NK is a portfolio that demonstrates QA skills through an interactive product experience: Bug Hunt, QA Quest, case studies, checklists, AI-assisted QA, and QA documentation.
 
 ## Current projects
 - VeteranJobPortal — primary QA case study ([docs](docs/vjp/README.md): test plan, user stories, test cases, RTM)

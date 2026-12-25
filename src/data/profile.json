@@ -1,12 +1,21 @@
 {
   "name": "Natali",
   "role": "QA Engineer · Manual QA",
-  "summary": "I test products from the user's perspective and from the system's perspective: manual testing, API validation, bug reporting and AI response evaluation.",
+  "summary": "I test products from the user's perspective and from the system's perspective: manual testing, test design and bug reporting, with AI as a working tool.",
   "highlights": [
     "Found a High-severity bug in VeteranJobPortal: an application created by a Guest was not visible to the Recruiter. Verified the fix.",
     "Tested seven products across different domains: job portal, accounting & trade SaaS, banking app, trading web app, gamified education platform, family schedule planner, kids' time tracker.",
     "Work with user stories, acceptance criteria, test cases, checklists, traceability matrices and bug reports."
   ],
+  "together": {
+    "lead": "I work with Claude, an AI assistant, as a teammate. I set the task, check every result by hand and make the decisions. The AI drafts, writes code and runs the routine checks.",
+    "points": [
+      "Test a site and fix what we find. This portfolio was checked at five screen widths; six bugs were found and fixed the same day.",
+      "Build and ship a small site from idea to live page. Examples: this portfolio and my music video landing page in two languages.",
+      "Write test documentation faster: checklists, test cases and bug reports from requirements, which I then review and run by hand.",
+      "Automate routine checks with Playwright and run them in CI on every pull request."
+    ]
+  },
   "tools": ["Postman", "Chrome DevTools", "Playwright", "GitHub", "Windows Command Prompt (CMD)", "PowerShell", "Google Sheets"],
   "links": { "cv": "", "github": "", "email": "" }
 }
