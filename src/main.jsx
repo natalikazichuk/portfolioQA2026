@@ -197,7 +197,7 @@ function Home() {
 
       <section className="metrics" aria-label="Portfolio metrics">
         <Metric value={projects.filter(p => p.tested !== false).length} label="PRODUCTS TESTED" />
-        <Metric value="100+" label="TEST CASES" />
+        <Metric value="70" label="TEST CASES" />
         <Metric value="20+" label="ISSUES FOUND" />
         <Metric value={checklists.length} label="INTERACTIVE CHECKLISTS" />
       </section>
@@ -344,6 +344,8 @@ const contacts = [
   ['GitHub', 'github.com/natalikazichuk', 'https://github.com/natalikazichuk'],
   ['LinkedIn', 'linkedin.com/in/natali-kazichuk-960153249', 'https://www.linkedin.com/in/natali-kazichuk-960153249']
 ];
+// У резюме замість AI / LLM Evaluation (ще без кейсу) стоїть AI-assisted QA.
+const resumeHardSkills = [...skills.hard.map(s => s.name).filter(n => n !== 'AI / LLM Evaluation'), 'AI-assisted QA'];
 const resumeProjects = [
   ['veteran-job-portal', 'Job platform · 3 roles', 'Test plan, 24 user stories, 69 scenarios, 40 test cases, RTM 24/24. Found a High bug: guest applications not visible to the recruiter; fix verified.'],
   ['navkolo', 'Business SaaS · accounting & trade', 'Exploratory testing without a spec; registration request checked in Postman and DevTools. 9 defects, 2 High: e.g. registration accepted a mismatched password confirmation.'],
@@ -358,7 +360,7 @@ function Resume({ view }) {
     <header className="rs-head">
       <div>
         <h1>Natali Kazichuk</h1>
-        <p className="rs-role">{profile.role} · Test Design · Bug Reporting</p>
+        <p className="rs-role">{profile.role} · Test Design · AI-assisted QA</p>
       </div>
       <ul className="rs-contacts">
         {contacts.map(([label, text, href]) => <li key={label}><span>{label}</span> <a href={href} target="_blank" rel="noopener noreferrer" tabIndex={onScreen ? undefined : -1}>{text}</a></li>)}
@@ -388,7 +390,9 @@ function Resume({ view }) {
 
       <aside className="rs-side">
         <h2>Hard skills</h2>
-        <ul className="rs-list">{skills.hard.map(s => <li key={s.name}>{s.name}</li>)}</ul>
+        <ul className="rs-list">{resumeHardSkills.map(n => <li key={n}>{n}</li>)}</ul>
+        <h2>Working with AI</h2>
+        <p>Claude as a teammate: testing and fixing sites, building small sites, drafting test documentation, automating routine checks. I set the task and check every result by hand.</p>
         <h2>Tools</h2>
         <p>{[...profile.tools, 'Jira'].join(' · ')}</p>
         <h2>QA artifacts</h2>
