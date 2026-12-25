@@ -45,6 +45,13 @@ const checklists = [
     meta: '217 checks · 35 sections · interactive preview: half of the checks · Ukrainian', href: 'checklists/google-form.html' }
 ];
 
+// Приклади баг-репортів: PDF і прев'ю першої сторінки лежать у public/bug-reports.
+const bugReports = [
+  { id: 'bug-report-phone-validation', title: 'Request can be sent with an invalid phone number', severity: 'HIGH',
+    text: 'The request form of an online calculator accepts 15 identical digits as a phone number and confirms that the request was sent. The report covers environment, steps, actual and expected result, impact, recommendation and annotated screenshots. The product name is hidden.',
+    meta: 'PDF · 1 page A4 · phone + desktop · Ukrainian' }
+];
+
 const getView = () => (window.location.hash === '#recruiter' ? 'recruiter' : 'home');
 
 function useView() {
@@ -269,6 +276,21 @@ function Home() {
           </div>
           <div className="bug-mark">BUG<br />FOUND</div>
         </div>
+        {bugReports.map(r => {
+          const file = `${import.meta.env.BASE_URL}bug-reports/${r.id}`;
+          return <article className="report-card" key={r.id}>
+            <a className="report-preview" href={`${file}.pdf`} target="_blank" rel="noopener noreferrer" aria-label={`Open bug report (PDF): ${r.title}`}>
+              <img src={`${file}.webp`} alt={`Bug report page: ${r.title}`} loading="lazy" width="720" height="1018" />
+            </a>
+            <div className="report-copy">
+              <div className="eyebrow">BUG REPORT SAMPLE</div>
+              <h3>{r.title}</h3>
+              <p>{r.text}</p>
+              <div className="report-meta"><span className="severity">{r.severity}</span><span>{r.meta}</span></div>
+              <a className="btn btn-ghost" href={`${file}.pdf`} target="_blank" rel="noopener noreferrer">OPEN BUG REPORT (PDF) <span>↗</span></a>
+            </div>
+          </article>;
+        })}
       </section>
 
       <section id="about" className="section about-section">
