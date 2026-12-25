@@ -135,7 +135,8 @@ a.chip-project:hover,a.chip-job:hover{border-color:currentColor}
 .report-copy h3{margin:10px 0 0;font-size:22px;letter-spacing:-.02em}
 .report-copy p{margin:12px 0 0;max-width:640px;color:#c3cfcc;font-size:14px;line-height:1.7}
 .report-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 20px;font-size:11px;color:#c3cfcc}
-@media(max-width:800px){.report-card{grid-template-columns:1fr;gap:20px;padding:16px}.report-preview{justify-self:start;max-width:300px}}
+@media(max-width:800px){.report-card{grid-template-columns:180px 1fr;gap:20px;padding:16px}}
+@media(max-width:560px){.report-card{grid-template-columns:1fr}}
 .about-section{display:grid;grid-template-columns:1fr 1fr;gap:65px;align-items:start}
 .about-section>div>p,.about-section>p{color:#c3cfcc;line-height:1.8;font-size:15px;margin:12px 0}
 .about-points{border-top:1px solid var(--line);margin-top:22px}.about-points>div{display:grid;grid-template-columns:36px 1fr;gap:12px;border-bottom:1px solid var(--line);padding:13px 0}
