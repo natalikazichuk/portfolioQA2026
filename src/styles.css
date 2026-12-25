@@ -128,6 +128,15 @@ a.chip-project:hover,a.chip-job:hover{border-color:currentColor}
 .bug-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px;font-size:11px;color:#c3cfcc}
 .severity{color:#ff6b74;border:1px solid #6b2a30;padding:6px 9px;border-radius:6px}.verified{color:#3ccf86;margin-left:auto}
 .bug-mark{font-size:58px;line-height:.82;font-weight:950;letter-spacing:-.06em;color:rgba(79,195,184,.07);text-align:right;flex-shrink:0;transform:rotate(-8deg)}
+.report-card{display:grid;grid-template-columns:230px 1fr;gap:34px;align-items:center;margin-top:16px;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:24px 42px 24px 24px}
+.report-preview{display:block;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.30);transition:.2s transform,.2s box-shadow}
+.report-preview:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(0,0,0,.48)}
+.report-preview img{display:block;width:100%;height:auto}
+.report-copy h3{margin:10px 0 0;font-size:22px;letter-spacing:-.02em}
+.report-copy p{margin:12px 0 0;max-width:640px;color:#c3cfcc;font-size:14px;line-height:1.7}
+.report-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 20px;font-size:11px;color:#c3cfcc}
+@media(max-width:800px){.report-card{grid-template-columns:180px 1fr;gap:20px;padding:16px}}
+@media(max-width:560px){.report-card{grid-template-columns:1fr}}
 .about-section{display:grid;grid-template-columns:1fr 1fr;gap:65px;align-items:start}
 .about-section>div>p,.about-section>p{color:#c3cfcc;line-height:1.8;font-size:15px;margin:12px 0}
 .about-points{border-top:1px solid var(--line);margin-top:22px}.about-points>div{display:grid;grid-template-columns:36px 1fr;gap:12px;border-bottom:1px solid var(--line);padding:13px 0}
@@ -149,7 +158,7 @@ a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 @media(max-width:480px){
   .topbar{position:relative;height:auto;flex-wrap:wrap;row-gap:0;padding-top:10px}.topbar nav{display:flex;order:3;flex:1 0 100%;max-width:none;gap:0;justify-content:space-between;padding:0 0 4px;scrollbar-width:none}.topbar nav::-webkit-scrollbar{display:none}nav a{font-size:11px}.header-actions{margin-left:auto}.hero{padding-top:55px}.actions .btn{width:100%}.hero-proof{font-size:9px}.metrics{margin-top:0}.section-heading h2{font-size:39px}.project-card{min-height:215px}.contact-strip h2{font-size:34px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-card,.btn{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-card,.btn,.report-preview{transition:none}}
 
 /* ── Resume: Recruiter mode (екран) + друк A4 ───────────── */
 .recruiter-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px 0}

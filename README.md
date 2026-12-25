@@ -19,6 +19,9 @@ Interactive checklists (Ukrainian) that run in the browser and save progress loc
 - [Registration & login](public/checklists/registration-login.html) — 124 of 237 checks shown, 30 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/registration-login.html))
 - [Google Forms](public/checklists/google-form.html) — 115 of 217 checks shown, 35 sections ([live](https://natalikazichuk.github.io/portfolioQA2026/checklists/google-form.html))
 
+## Bug report samples
+- [Request can be sent with an invalid phone number](public/bug-reports/bug-report-phone-validation.pdf): PDF, 1 page, Ukrainian, product name hidden ([live](https://natalikazichuk.github.io/portfolioQA2026/bug-reports/bug-report-phone-validation.pdf))
+
 ## Roadmap
 - [ ] Portfolio shell
 - [ ] Project case studies
