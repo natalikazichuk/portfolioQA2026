@@ -6,5 +6,5 @@
   {"id":"schoolkingdoms","title":"SchoolKingdoms","icon":"🏫","status":"LIVE DEMO","type":"Educational Platform","featured":false,"image":"projects/schoolkingdoms.webp"},
   {"id":"rozklad","title":"Rozklad","icon":"📅","status":"LIVE","type":"Family Schedule Planner · Web App","featured":false,"image":"projects/rozklad.webp"},
   {"id":"chasyk","title":"CHASIK","icon":"⏰","status":"LIVE","type":"Kids Time Tracker · PWA + Android App","featured":false,"image":"projects/chasyk.webp"},
-  {"id":"music-clips","title":"Animated Music Videos","icon":"🎬","status":"LIVE","type":"Music Video Service · Landing Page (UA / EN)","featured":false,"image":"projects/music-clips.webp"}
+  {"id":"music-clips","title":"Hobby: Animated Music Videos","icon":"🎬","status":"LIVE","tested":false,"linkText":"natalikazichuk.github.io/music-clips-portfolio","type":"Music Video Service · Landing Page (UA / EN)","featured":false,"image":"projects/music-clips.webp"}
 ]
