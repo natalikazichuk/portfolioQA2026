@@ -10,12 +10,14 @@ const projectLinks = {
   'veteran-job-portal': 'https://github.com/natalikazichuk/veteran-jobs-portal-testing',
   navkolo: 'https://github.com/natalikazichuk/portfolioQA2026/blob/main/docs/navkolo/README.md',
   guru99: 'https://github.com/natalikazichuk/portfolioQA2026/blob/main/docs/guru99/README.md',
-  'snake-eye': 'https://github.com/natalikazichuk/Snake-Eye',
+  // snake-eye: репозиторій приватний, тому картка без посилання (статус IN PROGRESS)
   // демо-версія (1 клас, без реєстрації); повний код — natalikazichuk/schoolkingdoms
   schoolkingdoms: 'https://natalikazichuk.github.io/schoolkingdoms-demo/',
   rozklad: 'https://natalikazichuk.github.io/rozklad/',
   // застосунок (PWA); APK для Android — у README репозиторію natalikazichuk/chasyk
-  chasyk: 'https://natalikazichuk.github.io/chasyk/'
+  chasyk: 'https://natalikazichuk.github.io/chasyk/',
+  // сайт послуги анімованих кліпів; відкриваємо англійську версію, бо портфоліо англійською
+  'music-clips': 'https://natalikazichuk.github.io/music-clips-portfolio/?lang=en'
 };
 
 const projectTitle = Object.fromEntries(projects.map(p => [p.id, p.title]));
@@ -59,6 +61,13 @@ function useView() {
   return view;
 }
 
+// Повторний клік на той самий пункт меню не змінює hash, тож подію надсилаємо самі:
+// інакше розділ, закритий вручну, з меню вже не відкривається.
+const reopenSameHash = e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === window.location.hash) window.dispatchEvent(new HashChangeEvent('hashchange'));
+};
+
 function Header({ view }) {
   return (
     <header className="topbar">
@@ -66,7 +75,7 @@ function Header({ view }) {
         <span className="brand-mark">QA</span>
         <span>NK</span>
       </a>
-      <nav aria-label="Main navigation">
+      <nav aria-label="Main navigation" onClick={reopenSameHash}>
         {view === 'home' ? <>
           <a href="#projects">Projects</a>
           <a href="#skills">Skills</a>
@@ -107,7 +116,7 @@ function ProjectCard({p,index}) {
         <h3>{p.title}</h3>
         <p>{p.type}</p>
       </div>
-      <div className="project-link">{href ? <>OPEN PROJECT <span>↗</span></> : 'DEMO COMING SOON'}</div>
+      <div className={'project-link' + (href && p.linkText ? ' is-url' : '')}>{href ? <>{p.linkText || 'OPEN PROJECT'} <span>↗</span></> : 'DEMO COMING SOON'}</div>
     </Tag>
   );
 }
@@ -142,13 +151,20 @@ function Collapsible({ id, eyebrow, title, intro, className = '', children }) {
 }
 
 function Home() {
+  // Пряме посилання на розділ поза розгортними блоками (#evidence, #about): на момент переходу
+  // сторінка ще порожня, тому прокручуємо самі після першого рендеру.
+  useEffect(() => {
+    const h = window.location.hash.slice(1);
+    if (!h || sectionForHash[h]) return;
+    requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView({ block: 'start' }));
+  }, []);
   return (
     <>
       <section className="hero">
         <div className="hero-copy">
           <div className="eyebrow"><span /> QA ENGINEER PORTFOLIO</div>
           <h1>Find bugs.<br /><em>Build quality.</em></h1>
-          <p className="hero-lead">Manual QA · API Testing · AI / LLM Evaluation</p>
+          <p className="hero-lead">Manual QA · API Testing · Test Design</p>
           <p className="hero-text">{profile.summary}</p>
           <div className="actions">
             <a className="btn btn-primary" href="#projects">EXPLORE PROJECTS <span>↗</span></a>
@@ -173,14 +189,14 @@ function Home() {
       </section>
 
       <section className="metrics" aria-label="Portfolio metrics">
-        <Metric value={projects.length} label="PRODUCTS TESTED" />
+        <Metric value={projects.filter(p => p.tested !== false).length} label="PRODUCTS TESTED" />
         <Metric value="100+" label="TEST CASES" />
         <Metric value="20+" label="ISSUES FOUND" />
         <Metric value="50+" label="API CHECKS" />
       </section>
 
       <Collapsible id="projects" eyebrow="01 / EXPERIENCE" title="QA Projects"
-        intro="Hands-on testing across web applications, a business SaaS, a banking app, data projects, an educational platform and a kids’ time-tracker app (PWA + Android).">
+        intro="Hands-on testing across web applications, a business SaaS, a banking app, data projects, an educational platform and a kids’ time-tracker app (PWA + Android). Plus a hobby project: a landing page I built for my animated music videos.">
         <div className="project-grid">{projects.map((p,i)=><ProjectCard p={p} index={i} key={p.id}/>)}</div>
       </Collapsible>
 
@@ -369,7 +385,7 @@ function App() {
     <Header view={view}/>
     <main id="content">{view==='recruiter'?<Recruiter/>:<Home/>}</main>
     <Resume view={view}/>
-    <footer><span>QA NK</span><span>Manual QA · API · AI Evaluation</span><span>Quality is not an accident.</span></footer>
+    <footer><span>QA NK</span><span>Manual QA · API · Test Design</span><span>Quality is not an accident.</span></footer>
   </div>;
 }
 
